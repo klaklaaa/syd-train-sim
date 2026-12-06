@@ -1,0 +1,1207 @@
+{
+  "metadata": {
+    "networkName": "Transport for NSW — Sydney Rail & Light Rail Network",
+    "region": "Greater Sydney & Blue Mountains, New South Wales, Australia",
+    "trackGaugeMm": 1435,
+    "runningHand": "left",
+    "heavyRailElectrification": "1500 V DC Overhead Catenary",
+    "lightRailElectrification": "750 V DC Overhead Catenary",
+    "version": "2026.1"
+  },
+  "rollingStock": {
+    "tangara_t_set": {
+      "id": "tangara_t_set",
+      "name": "Tangara (T Set)",
+      "shortCode": "T Set",
+      "operator": "Sydney Trains",
+      "category": "Suburban Electric Multiple Unit (Double-Deck)",
+      "yearsBuilt": "1988–1995",
+      "manufacturer": "A Goninan & Co (Broadmeadow, NSW)",
+      "formation": "8 cars (2 × 4-car sets: D-N-N-D + D-N-N-D)",
+      "lengthMeters": 162.4,
+      "tractionType": "GTO Thyristor Chopper-Controlled DC Motors",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 115,
+      "accelerationMs2": 0.85,
+      "decelerationMs2": 1.0,
+      "livery": {
+        "primary": "#1E293B",
+        "accent": "#F59E0B",
+        "stripe": "#005AA3",
+        "cabTheme": "tangara"
+      },
+      "cabNotes": "Iconic sloped panoramic windscreen, distinctive GTO chopper whine on launch, and classic twin-handle traction/EP brake console."
+    },
+    "waratah_b_set": {
+      "id": "waratah_b_set",
+      "name": "Waratah Series 2 (B Set)",
+      "shortCode": "B Set",
+      "operator": "Sydney Trains",
+      "category": "Suburban Electric Multiple Unit (Double-Deck)",
+      "yearsBuilt": "2018–2021",
+      "manufacturer": "CRRC Changchun / Downer Rail",
+      "formation": "8 cars fixed consist",
+      "lengthMeters": 163.1,
+      "tractionType": "IGBT VVVF AC Induction Traction",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 130,
+      "accelerationMs2": 0.95,
+      "decelerationMs2": 1.1,
+      "livery": {
+        "primary": "#0F172A",
+        "accent": "#F97316",
+        "stripe": "#00954C",
+        "cabTheme": "waratah"
+      },
+      "cabNotes": "Modern dual-screen glass DDU cockpit, bright orange front nose, smooth IGBT VVVF inverter acceleration, and automated passenger information displays."
+    },
+    "millennium_m_set": {
+      "id": "millennium_m_set",
+      "name": "Millennium (M Set)",
+      "shortCode": "M Set",
+      "operator": "Sydney Trains",
+      "category": "Suburban Electric Multiple Unit (Double-Deck)",
+      "yearsBuilt": "2002–2005",
+      "manufacturer": "EDI Rail (Cardiff, NSW)",
+      "formation": "8 cars (2 × 4-car sets)",
+      "lengthMeters": 162.8,
+      "tractionType": "IGBT VVVF AC Induction (3-phase)",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 130,
+      "accelerationMs2": 0.9,
+      "decelerationMs2": 1.05,
+      "livery": {
+        "primary": "#1E293B",
+        "accent": "#FACC15",
+        "stripe": "#00954C",
+        "cabTheme": "millennium"
+      },
+      "cabNotes": "Alternate T8 weekday consist featuring distinctive curved stainless-steel cab mask, yellow front, and crisp early-2000s traction harmonics."
+    },
+    "caf_urbos_3": {
+      "id": "caf_urbos_3",
+      "name": "CAF Urbos 3",
+      "shortCode": "Urbos 3",
+      "operator": "Transdev Sydney (Sydney Light Rail)",
+      "category": "Low-Floor Articulated Light Rail Vehicle",
+      "yearsBuilt": "2014–2015",
+      "manufacturer": "CAF (Beasain, Spain)",
+      "formation": "5-module articulated tram",
+      "lengthMeters": 32.9,
+      "tractionType": "IGBT VVVF AC Traction with Regenerative Braking",
+      "voltage": "750 V DC",
+      "maxSpeedKmh": 80,
+      "accelerationMs2": 1.15,
+      "decelerationMs2": 1.35,
+      "livery": {
+        "primary": "#BE1622",
+        "accent": "#F8FAFC",
+        "stripe": "#DC2626",
+        "cabTheme": "urbos"
+      },
+      "cabNotes": "Wide panoramic street-level tram cab with warning gong, line-of-sight operation on Hay Street, and ATP signalling along the former Rozelle goods corridor."
+    },
+    "mariyung_d_set": {
+      "id": "mariyung_d_set",
+      "name": "Mariyung (D Set)",
+      "shortCode": "D Set",
+      "operator": "NSW TrainLink Intercity",
+      "category": "Intercity Electric Multiple Unit (Double-Deck)",
+      "yearsBuilt": "2019–2025",
+      "manufacturer": "Hyundai Rotem (Changwon, South Korea)",
+      "formation": "8 cars (2 × 4-car or 10-car intercity consist)",
+      "lengthMeters": 164.0,
+      "tractionType": "High-Torque IGBT VVVF Intercity AC Traction",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 130,
+      "accelerationMs2": 0.9,
+      "decelerationMs2": 1.1,
+      "livery": {
+        "primary": "#0F172A",
+        "accent": "#F99D1C",
+        "stripe": "#F99D1C",
+        "cabTheme": "mariyung"
+      },
+      "cabNotes": "New Intercity Fleet engineered for the steep 1-in-33 Blue Mountains climb to Katoomba, featuring digital CCTV platform monitors and regenerative dynamic braking."
+    },
+    "oscar_h_set": {
+      "id": "oscar_h_set",
+      "name": "OSCAR (H Set)",
+      "shortCode": "H Set",
+      "operator": "NSW TrainLink / Sydney Trains",
+      "category": "Outer Suburban Electric Multiple Unit (Double-Deck)",
+      "yearsBuilt": "2006–2012",
+      "manufacturer": "UGL Rail (Broadmeadow, NSW)",
+      "formation": "8 cars (2 × 4-car sets)",
+      "lengthMeters": 163.2,
+      "tractionType": "Mitsubishi IGBT VVVF AC Traction",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 130,
+      "accelerationMs2": 0.88,
+      "decelerationMs2": 1.05,
+      "livery": {
+        "primary": "#1E293B",
+        "accent": "#F59E0B",
+        "stripe": "#F99D1C",
+        "cabTheme": "oscar"
+      },
+      "cabNotes": "Outer Suburban Car (OSCAR) featuring high-back reversible seating, rugged mountain-grade dynamic brakes, and classic yellow-and-black Sydney intercity front."
+    }
+  },
+  "lines": [
+    {
+      "id": "T4",
+      "code": "T4",
+      "name": "Eastern Suburbs & Illawarra Line",
+      "mode": "train",
+      "badgeColor": "#005AA3",
+      "assignedTrainId": "tangara_t_set",
+      "alternateTrainIds": ["oscar_h_set"],
+      "origin": "Bondi Junction",
+      "destination": "Hurstville",
+      "totalDistanceKm": 21.6,
+      "typicalDurationMin": 34,
+      "summary": "Descend through the 1979 Eastern Suburbs bored tunnels and Woolloomooloo viaduct before emerging at Eveleigh onto the four-track Illawarra corridor.",
+      "routeHighlights": [
+        "Eastern Suburbs Underground Tunnel (Bondi Junction – Redfern)",
+        "Rushcutters Bay & Woolloomooloo Viaducts",
+        "Cooks River Crossing into Wolli Creek Interchange",
+        "Four-Track St George Suburban Corridor to Hurstville"
+      ],
+      "stops": [
+        {
+          "stationName": "Bondi Junction",
+          "distanceFromPrevKm": 0.0,
+          "cumulativeKm": 0.0,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 40,
+          "platformSide": "right",
+          "notes": "Eastern Suburbs underground terminus (Platform 2); tight turnback throat."
+        },
+        {
+          "stationName": "Edgecliff",
+          "distanceFromPrevKm": 1.94,
+          "cumulativeKm": 1.94,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 60,
+          "platformSide": "right",
+          "notes": "Brief Woollahra open cutting before entering Edgecliff underground island platform."
+        },
+        {
+          "stationName": "Kings Cross",
+          "distanceFromPrevKm": 1.41,
+          "cumulativeKm": 3.35,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 55,
+          "platformSide": "right",
+          "notes": "Crosses Rushcutters Bay viaduct before diving into Kings Cross cavern."
+        },
+        {
+          "stationName": "Martin Place",
+          "distanceFromPrevKm": 1.31,
+          "cumulativeKm": 4.66,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 55,
+          "platformSide": "right",
+          "notes": "Traverses Woolloomooloo viaduct then tunnel beneath the Art Gallery of NSW."
+        },
+        {
+          "stationName": "Town Hall",
+          "distanceFromPrevKm": 0.89,
+          "cumulativeKm": 5.55,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 45,
+          "platformSide": "left",
+          "notes": "Stacked ESR Platform 5 in deep CBD sandstone tunnel."
+        },
+        {
+          "stationName": "Central",
+          "distanceFromPrevKm": 1.21,
+          "cumulativeKm": 6.76,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 50,
+          "platformSide": "right",
+          "notes": "Central ESR underground Platform 25; major Sydney network hub."
+        },
+        {
+          "stationName": "Redfern",
+          "distanceFromPrevKm": 1.32,
+          "cumulativeKm": 8.08,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 55,
+          "platformSide": "right",
+          "notes": "Underground Platform 12 before climbing out behind Eveleigh Railway Workshops."
+        },
+        {
+          "stationName": "Erskineville",
+          "distanceFromPrevKm": 1.56,
+          "cumulativeKm": 9.64,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Emerges into daylight at Illawarra Junction onto the surface four-track corridor."
+        },
+        {
+          "stationName": "St Peters",
+          "distanceFromPrevKm": 0.93,
+          "cumulativeKm": 10.57,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Historic 1884 brick cutting station beside Sydney Park."
+        },
+        {
+          "stationName": "Sydenham",
+          "distanceFromPrevKm": 1.49,
+          "cumulativeKm": 12.06,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Major interchange with Sydney Metro M1 Southwest."
+        },
+        {
+          "stationName": "Tempe",
+          "distanceFromPrevKm": 1.54,
+          "cumulativeKm": 13.6,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "left",
+          "notes": "Approaches Cooks River railway bridge under Sydney Airport flight path."
+        },
+        {
+          "stationName": "Wolli Creek",
+          "distanceFromPrevKm": 0.46,
+          "cumulativeKm": 14.06,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Elevated upper island platform crossing Cooks River; T8 Airport interchange."
+        },
+        {
+          "stationName": "Arncliffe",
+          "distanceFromPrevKm": 1.12,
+          "cumulativeKm": 15.18,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Four-track St George suburban alignment."
+        },
+        {
+          "stationName": "Banksia",
+          "distanceFromPrevKm": 1.18,
+          "cumulativeKm": 16.36,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "left",
+          "notes": "Local side platform along the Illawarra corridor."
+        },
+        {
+          "stationName": "Rockdale",
+          "distanceFromPrevKm": 0.81,
+          "cumulativeKm": 17.17,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Busy St George commercial hub with island platforms."
+        },
+        {
+          "stationName": "Kogarah",
+          "distanceFromPrevKm": 1.2,
+          "cumulativeKm": 18.37,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Serves St George Hospital precinct and Kogarah Town Centre."
+        },
+        {
+          "stationName": "Carlton",
+          "distanceFromPrevKm": 1.13,
+          "cumulativeKm": 19.5,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "left",
+          "notes": "Suburban cutting station approaching Allawah."
+        },
+        {
+          "stationName": "Allawah",
+          "distanceFromPrevKm": 0.95,
+          "cumulativeKm": 20.45,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Short run into Hurstville four-track junction."
+        },
+        {
+          "stationName": "Hurstville",
+          "distanceFromPrevKm": 1.15,
+          "cumulativeKm": 21.6,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 60,
+          "platformSide": "right",
+          "notes": "Major St George terminus and turnback; four-track section ends south of station."
+        }
+      ],
+      "optionalExtensions": {
+        "cronulla": {
+          "id": "cronulla",
+          "label": "Extend to Cronulla (+19.97 km)",
+          "destination": "Cronulla",
+          "stops": [
+            {
+              "stationName": "Penshurst",
+              "distanceFromPrevKm": 1.28,
+              "cumulativeKm": 22.88,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Double-track Illawarra descent toward Mortdale."
+            },
+            {
+              "stationName": "Mortdale",
+              "distanceFromPrevKm": 0.94,
+              "cumulativeKm": 23.82,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Adjacent to Mortdale Maintenance Centre, home depot of the Tangara fleet."
+            },
+            {
+              "stationName": "Oatley",
+              "distanceFromPrevKm": 1.22,
+              "cumulativeKm": 25.04,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Bushland cutting before the Como Bridge approach."
+            },
+            {
+              "stationName": "Como",
+              "distanceFromPrevKm": 2.96,
+              "cumulativeKm": 28.0,
+              "environment": "elevated_viaduct",
+              "maxSpeedKmh": 90,
+              "platformSide": "right",
+              "notes": "Crosses the iconic prestressed concrete Como Railway Bridge over Georges River."
+            },
+            {
+              "stationName": "Jannali",
+              "distanceFromPrevKm": 0.98,
+              "cumulativeKm": 28.98,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Sutherland Shire suburban station."
+            },
+            {
+              "stationName": "Sutherland",
+              "distanceFromPrevKm": 2.24,
+              "cumulativeKm": 31.22,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "right",
+              "notes": "Junction for the Cronulla branch and South Coast / Waterfall line."
+            },
+            {
+              "stationName": "Kirrawee",
+              "distanceFromPrevKm": 2.18,
+              "cumulativeKm": 33.4,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "left",
+              "notes": "First stop on the duplicated Cronulla branch line."
+            },
+            {
+              "stationName": "Gymea",
+              "distanceFromPrevKm": 1.3,
+              "cumulativeKm": 34.7,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "right",
+              "notes": "Island platform serving Gymea village."
+            },
+            {
+              "stationName": "Miranda",
+              "distanceFromPrevKm": 1.57,
+              "cumulativeKm": 36.27,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "right",
+              "notes": "Major Sutherland Shire retail hub."
+            },
+            {
+              "stationName": "Caringbah",
+              "distanceFromPrevKm": 2.0,
+              "cumulativeKm": 38.27,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Approaching the Cronulla peninsula."
+            },
+            {
+              "stationName": "Woolooware",
+              "distanceFromPrevKm": 2.09,
+              "cumulativeKm": 40.36,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "left",
+              "notes": "Final intermediate stop before Cronulla beach."
+            },
+            {
+              "stationName": "Cronulla",
+              "distanceFromPrevKm": 1.21,
+              "cumulativeKm": 41.57,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 40,
+              "platformSide": "right",
+              "notes": "Famous double-length coastal terminus steps from Cronulla Beach."
+            }
+          ]
+        },
+        "waterfall": {
+          "id": "waterfall",
+          "label": "Extend to Waterfall (+23.90 km)",
+          "destination": "Waterfall",
+          "stops": [
+            {
+              "stationName": "Penshurst",
+              "distanceFromPrevKm": 1.28,
+              "cumulativeKm": 22.88,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Double-track Illawarra descent toward Mortdale."
+            },
+            {
+              "stationName": "Mortdale",
+              "distanceFromPrevKm": 0.94,
+              "cumulativeKm": 23.82,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Adjacent to Mortdale Maintenance Centre."
+            },
+            {
+              "stationName": "Oatley",
+              "distanceFromPrevKm": 1.22,
+              "cumulativeKm": 25.04,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Bushland cutting before Como Bridge."
+            },
+            {
+              "stationName": "Como",
+              "distanceFromPrevKm": 2.96,
+              "cumulativeKm": 28.0,
+              "environment": "elevated_viaduct",
+              "maxSpeedKmh": 90,
+              "platformSide": "right",
+              "notes": "Crosses Georges River via Como Railway Bridge."
+            },
+            {
+              "stationName": "Jannali",
+              "distanceFromPrevKm": 0.98,
+              "cumulativeKm": 28.98,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 85,
+              "platformSide": "right",
+              "notes": "Sutherland Shire suburban station."
+            },
+            {
+              "stationName": "Sutherland",
+              "distanceFromPrevKm": 2.24,
+              "cumulativeKm": 31.22,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 80,
+              "platformSide": "right",
+              "notes": "Continues south on the Illawarra main line."
+            },
+            {
+              "stationName": "Loftus",
+              "distanceFromPrevKm": 1.83,
+              "cumulativeKm": 33.05,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 95,
+              "platformSide": "left",
+              "notes": "Borders Royal National Park and Sydney Tramway Museum."
+            },
+            {
+              "stationName": "Engadine",
+              "distanceFromPrevKm": 4.46,
+              "cumulativeKm": 37.51,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 100,
+              "platformSide": "right",
+              "notes": "Fast bushland run along the Princes Highway ridge."
+            },
+            {
+              "stationName": "Heathcote",
+              "distanceFromPrevKm": 2.4,
+              "cumulativeKm": 39.91,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 100,
+              "platformSide": "right",
+              "notes": "Gateway to Heathcote National Park."
+            },
+            {
+              "stationName": "Waterfall",
+              "distanceFromPrevKm": 5.59,
+              "cumulativeKm": 45.5,
+              "environment": "surface_suburban",
+              "maxSpeedKmh": 60,
+              "platformSide": "right",
+              "notes": "Southern metropolitan terminus on the edge of Royal National Park."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "T8",
+      "code": "T8",
+      "name": "Airport & South Line",
+      "mode": "train",
+      "badgeColor": "#00954C",
+      "assignedTrainId": "waratah_b_set",
+      "alternateTrainIds": ["millennium_m_set"],
+      "origin": "Central",
+      "destination": "Macarthur",
+      "totalDistanceKm": 49.95,
+      "typicalDurationMin": 68,
+      "summary": "Dive beneath Central into the 10 km Airport Link Tunnel serving Sydney Domestic & International Terminals before surfacing onto the East Hills & Macarthur corridor.",
+      "routeHighlights": [
+        "10 km Airport Link Tunnel (Central – Wolli Creek)",
+        "Direct Underground Service to Domestic & International Terminals",
+        "Quadruplicated East Hills Express Corridor (Kingsgrove – Revesby)",
+        "Georges River Crossing & Macarthur South-West Run"
+      ],
+      "stops": [
+        {
+          "stationName": "Central",
+          "distanceFromPrevKm": 0.0,
+          "cumulativeKm": 0.0,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 45,
+          "platformSide": "right",
+          "notes": "Platform 23 underground Airport Link departure throat."
+        },
+        {
+          "stationName": "Green Square",
+          "distanceFromPrevKm": 2.71,
+          "cumulativeKm": 2.71,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 70,
+          "platformSide": "left",
+          "notes": "Deep cut-and-cover side platforms serving Zetland & Waterloo."
+        },
+        {
+          "stationName": "Mascot",
+          "distanceFromPrevKm": 2.48,
+          "cumulativeKm": 5.19,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 80,
+          "platformSide": "left",
+          "notes": "Airport precinct side platforms; last fee-free stop before terminals."
+        },
+        {
+          "stationName": "Domestic Airport",
+          "distanceFromPrevKm": 1.55,
+          "cumulativeKm": 6.74,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 80,
+          "platformSide": "left",
+          "notes": "Underground station directly beneath Sydney Airport Terminals T2 & T3."
+        },
+        {
+          "stationName": "International Airport",
+          "distanceFromPrevKm": 1.53,
+          "cumulativeKm": 8.27,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 80,
+          "platformSide": "left",
+          "notes": "Underground station serving Sydney International Terminal T1."
+        },
+        {
+          "stationName": "Wolli Creek",
+          "distanceFromPrevKm": 1.13,
+          "cumulativeKm": 9.4,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 65,
+          "platformSide": "left",
+          "notes": "Lower-level Airport Link platforms beneath the T4 Illawarra line; emerges west onto East Hills line."
+        },
+        {
+          "stationName": "Turrella",
+          "distanceFromPrevKm": 1.35,
+          "cumulativeKm": 10.75,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "left",
+          "notes": "First daylight surface stop on the East Hills corridor."
+        },
+        {
+          "stationName": "Bardwell Park",
+          "distanceFromPrevKm": 1.44,
+          "cumulativeKm": 12.19,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Deep sandstone cutting beside Wolli Creek Valley."
+        },
+        {
+          "stationName": "Bexley North",
+          "distanceFromPrevKm": 1.27,
+          "cumulativeKm": 13.46,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Elevated embankment above Bexley North village."
+        },
+        {
+          "stationName": "Kingsgrove",
+          "distanceFromPrevKm": 1.25,
+          "cumulativeKm": 14.71,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 90,
+          "platformSide": "right",
+          "notes": "Four-track express/local junction."
+        },
+        {
+          "stationName": "Beverly Hills",
+          "distanceFromPrevKm": 2.03,
+          "cumulativeKm": 16.74,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Island platform serving King Georges Road dining strip."
+        },
+        {
+          "stationName": "Narwee",
+          "distanceFromPrevKm": 1.13,
+          "cumulativeKm": 17.87,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Suburban island platform along the quadruplicated corridor."
+        },
+        {
+          "stationName": "Riverwood",
+          "distanceFromPrevKm": 1.72,
+          "cumulativeKm": 19.59,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Crosses Salt Pan Creek west of station."
+        },
+        {
+          "stationName": "Padstow",
+          "distanceFromPrevKm": 1.84,
+          "cumulativeKm": 21.43,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Busy commuter interchange in Canterbury-Bankstown."
+        },
+        {
+          "stationName": "Revesby",
+          "distanceFromPrevKm": 1.62,
+          "cumulativeKm": 23.05,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "End of quadruplication; local/express merge point."
+        },
+        {
+          "stationName": "Panania",
+          "distanceFromPrevKm": 1.59,
+          "cumulativeKm": 24.64,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Double-track outer suburban run."
+        },
+        {
+          "stationName": "East Hills",
+          "distanceFromPrevKm": 1.48,
+          "cumulativeKm": 26.12,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Original 1931 terminus before the 1987 Glenfield link."
+        },
+        {
+          "stationName": "Holsworthy",
+          "distanceFromPrevKm": 2.73,
+          "cumulativeKm": 28.85,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 115,
+          "platformSide": "left",
+          "notes": "High-speed concrete bridge crossing over the Georges River."
+        },
+        {
+          "stationName": "Glenfield",
+          "distanceFromPrevKm": 6.27,
+          "cumulativeKm": 35.12,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 115,
+          "platformSide": "right",
+          "notes": "Major South-West junction with T2 Leppington & T5 Cumberland lines."
+        },
+        {
+          "stationName": "Macquarie Fields",
+          "distanceFromPrevKm": 1.9,
+          "cumulativeKm": 37.02,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 105,
+          "platformSide": "left",
+          "notes": "Joins the historic Main South alignment."
+        },
+        {
+          "stationName": "Ingleburn",
+          "distanceFromPrevKm": 1.85,
+          "cumulativeKm": 38.87,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 105,
+          "platformSide": "left",
+          "notes": "Side platforms serving Ingleburn town centre."
+        },
+        {
+          "stationName": "Minto",
+          "distanceFromPrevKm": 4.02,
+          "cumulativeKm": 42.89,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 115,
+          "platformSide": "left",
+          "notes": "High-speed outer suburban run across Minto plains."
+        },
+        {
+          "stationName": "Leumeah",
+          "distanceFromPrevKm": 2.96,
+          "cumulativeKm": 45.85,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 110,
+          "platformSide": "right",
+          "notes": "Adjacent to Campbelltown Sports Stadium."
+        },
+        {
+          "stationName": "Campbelltown",
+          "distanceFromPrevKm": 2.08,
+          "cumulativeKm": 47.93,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 90,
+          "platformSide": "right",
+          "notes": "Major Macarthur regional interchange and stabling yard."
+        },
+        {
+          "stationName": "Macarthur",
+          "distanceFromPrevKm": 2.02,
+          "cumulativeKm": 49.95,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 60,
+          "platformSide": "right",
+          "notes": "Southern T8 terminus serving Macarthur Square & Western Sydney University."
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "code": "L1",
+      "name": "Dulwich Hill Light Rail",
+      "mode": "light_rail",
+      "badgeColor": "#BE1622",
+      "assignedTrainId": "caf_urbos_3",
+      "alternateTrainIds": [],
+      "origin": "Central Grand Concourse",
+      "destination": "Dulwich Hill",
+      "totalDistanceKm": 10.34,
+      "typicalDurationMin": 37,
+      "summary": "Navigate all 23 stops from Central's historic tram loop along street-running Hay Street into the dedicated Rozelle Goods Line corridor, brick viaducts, and Glebe Tunnel.",
+      "routeHighlights": [
+        "Street-Running Haymarket Section (20 km/h Line-of-Sight)",
+        "Darling Harbour & Pyrmont Dedicated Goods Corridor",
+        "Wentworth Park & Glebe Heritage Brick Arch Viaducts",
+        "800 m Heritage Glebe Tunnel & Inner West GreenWay"
+      ],
+      "stops": [
+        {
+          "stationName": "Central Grand Concourse",
+          "distanceFromPrevKm": 0.0,
+          "cumulativeKm": 0.0,
+          "environment": "street_tramway",
+          "corridorType": "street_running",
+          "maxSpeedKmh": 20,
+          "platformSide": "left",
+          "notes": "Single-track historic tram balloon loop at Central Railway Colonnade."
+        },
+        {
+          "stationName": "Capitol Square",
+          "distanceFromPrevKm": 0.23,
+          "cumulativeKm": 0.23,
+          "environment": "street_tramway",
+          "corridorType": "street_running",
+          "maxSpeedKmh": 20,
+          "platformSide": "left",
+          "notes": "Street-running along Hay Street; interchange with L2/L3 light rail."
+        },
+        {
+          "stationName": "Paddy's Markets",
+          "distanceFromPrevKm": 0.26,
+          "cumulativeKm": 0.49,
+          "environment": "street_tramway",
+          "corridorType": "street_running",
+          "maxSpeedKmh": 20,
+          "platformSide": "left",
+          "notes": "Chinatown & Haymarket pedestrianised street-running zone (20 km/h limit)."
+        },
+        {
+          "stationName": "Exhibition Centre",
+          "distanceFromPrevKm": 0.34,
+          "cumulativeKm": 0.83,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 45,
+          "platformSide": "left",
+          "notes": "Transitions off-street into the dedicated former Darling Harbour Goods Line."
+        },
+        {
+          "stationName": "Convention",
+          "distanceFromPrevKm": 0.43,
+          "cumulativeKm": 1.26,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 50,
+          "platformSide": "left",
+          "notes": "Runs alongside ICC Sydney and Darling Harbour waterfront."
+        },
+        {
+          "stationName": "Pyrmont Bay",
+          "distanceFromPrevKm": 0.3,
+          "cumulativeKm": 1.56,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 50,
+          "platformSide": "left",
+          "notes": "Dedicated corridor beside Australian National Maritime Museum."
+        },
+        {
+          "stationName": "The Star",
+          "distanceFromPrevKm": 0.24,
+          "cumulativeKm": 1.8,
+          "environment": "underground_tunnel",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 40,
+          "platformSide": "left",
+          "notes": "Enclosed subterranean stop beneath The Star complex."
+        },
+        {
+          "stationName": "John Street Square",
+          "distanceFromPrevKm": 0.31,
+          "cumulativeKm": 2.11,
+          "environment": "underground_tunnel",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 45,
+          "platformSide": "right",
+          "notes": "Emerges from heritage 1922 Pyrmont tunnel portal."
+        },
+        {
+          "stationName": "Bank Street (Fish Market)",
+          "distanceFromPrevKm": 0.34,
+          "cumulativeKm": 2.45,
+          "environment": "elevated_viaduct",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 55,
+          "platformSide": "left",
+          "notes": "Formerly Fish Market; climbs onto the Wentworth Park viaduct approach."
+        },
+        {
+          "stationName": "Wentworth Park",
+          "distanceFromPrevKm": 0.34,
+          "cumulativeKm": 2.79,
+          "environment": "elevated_viaduct",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 55,
+          "platformSide": "left",
+          "notes": "Elevated 274 m heritage brick arch viaduct overlooking Wentworth Park."
+        },
+        {
+          "stationName": "Glebe",
+          "distanceFromPrevKm": 0.65,
+          "cumulativeKm": 3.44,
+          "environment": "underground_tunnel",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 60,
+          "platformSide": "left",
+          "notes": "Traverses the 800 m heritage-listed Glebe Tunnel beneath Glebe Point."
+        },
+        {
+          "stationName": "Jubilee Park",
+          "distanceFromPrevKm": 0.79,
+          "cumulativeKm": 4.23,
+          "environment": "elevated_viaduct",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 60,
+          "platformSide": "left",
+          "notes": "Crosses the 446.5 m Glebe Viaduct — longest brick arch viaduct in NSW."
+        },
+        {
+          "stationName": "Rozelle Bay",
+          "distanceFromPrevKm": 0.62,
+          "cumulativeKm": 4.85,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 70,
+          "platformSide": "right",
+          "notes": "Dedicated corridor skirting Rozelle Parklands."
+        },
+        {
+          "stationName": "Lilyfield",
+          "distanceFromPrevKm": 0.73,
+          "cumulativeKm": 5.58,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 70,
+          "platformSide": "right",
+          "notes": "Original 2000 extension terminus; adjacent to Lilyfield Light Rail Depot."
+        },
+        {
+          "stationName": "Leichhardt North",
+          "distanceFromPrevKm": 0.98,
+          "cumulativeKm": 6.56,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 70,
+          "platformSide": "left",
+          "notes": "2014 Inner West extension along the shaded GreenWay corridor."
+        },
+        {
+          "stationName": "Hawthorne",
+          "distanceFromPrevKm": 0.69,
+          "cumulativeKm": 7.25,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 70,
+          "platformSide": "left",
+          "notes": "Beside Hawthorne Canal Reserve."
+        },
+        {
+          "stationName": "Marion",
+          "distanceFromPrevKm": 0.52,
+          "cumulativeKm": 7.77,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 65,
+          "platformSide": "left",
+          "notes": "Serves Leichhardt's Norton Street & Marion Street precinct."
+        },
+        {
+          "stationName": "Taverners Hill",
+          "distanceFromPrevKm": 0.43,
+          "cumulativeKm": 8.2,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 65,
+          "platformSide": "left",
+          "notes": "Passes beneath Parramatta Road overbridge."
+        },
+        {
+          "stationName": "Lewisham West",
+          "distanceFromPrevKm": 0.45,
+          "cumulativeKm": 8.65,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 65,
+          "platformSide": "right",
+          "notes": "Short walk to Lewisham heavy rail station; features turnback crossovers."
+        },
+        {
+          "stationName": "Waratah Mills",
+          "distanceFromPrevKm": 0.58,
+          "cumulativeKm": 9.23,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 60,
+          "platformSide": "left",
+          "notes": "Historic converted flour mill precinct."
+        },
+        {
+          "stationName": "Arlington",
+          "distanceFromPrevKm": 0.31,
+          "cumulativeKm": 9.54,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 60,
+          "platformSide": "left",
+          "notes": "Adjacent to Arlington Oval in Dulwich Hill."
+        },
+        {
+          "stationName": "Dulwich Grove",
+          "distanceFromPrevKm": 0.33,
+          "cumulativeKm": 9.87,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 55,
+          "platformSide": "left",
+          "notes": "Final intermediate stop before single-track terminus merge."
+        },
+        {
+          "stationName": "Dulwich Hill",
+          "distanceFromPrevKm": 0.47,
+          "cumulativeKm": 10.34,
+          "environment": "surface_suburban",
+          "corridorType": "dedicated_corridor",
+          "maxSpeedKmh": 30,
+          "platformSide": "left",
+          "notes": "Single-track turnback terminus interchanging with Sydney Metro M1."
+        }
+      ]
+    },
+    {
+      "id": "BMT",
+      "code": "BMT",
+      "name": "Blue Mountains Line (Intercity)",
+      "mode": "intercity",
+      "badgeColor": "#F99D1C",
+      "assignedTrainId": "mariyung_d_set",
+      "alternateTrainIds": ["oscar_h_set"],
+      "origin": "Central",
+      "destination": "Katoomba",
+      "totalDistanceKm": 109.9,
+      "typicalDurationMin": 112,
+      "summary": "Express Intercity flagship climbing from Central Sydney Terminal across the Western Sydney plains, over the Nepean River, and up 1,017 m of sandstone escarpment to Katoomba.",
+      "routeHighlights": [
+        "115 km/h Express Main Western Run (Central → Parramatta → Penrith)",
+        "Nepean River Bridge Crossing into Emu Plains",
+        "Glenbrook Tunnel & Steep 1-in-33 Blue Mountains Ascent",
+        "High-Altitude Sandstone Ridge into Katoomba (1,017 m ASL)"
+      ],
+      "stops": [
+        {
+          "stationName": "Central",
+          "distanceFromPrevKm": 0.0,
+          "cumulativeKm": 0.0,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 55,
+          "platformSide": "left",
+          "notes": "Sydney Terminal Intercity Platforms 4–12 beneath the historic train shed."
+        },
+        {
+          "stationName": "Strathfield",
+          "distanceFromPrevKm": 11.8,
+          "cumulativeKm": 11.8,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Express run along the Main tracks from Central; major northern/western junction."
+        },
+        {
+          "stationName": "Parramatta",
+          "distanceFromPrevKm": 11.4,
+          "cumulativeKm": 23.2,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 115,
+          "platformSide": "right",
+          "notes": "Western Sydney CBD interchange on the quadruplicated Main Western line."
+        },
+        {
+          "stationName": "Blacktown",
+          "distanceFromPrevKm": 11.7,
+          "cumulativeKm": 34.9,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 115,
+          "platformSide": "right",
+          "notes": "Fast intercity run bypassing suburban locals."
+        },
+        {
+          "stationName": "Penrith",
+          "distanceFromPrevKm": 20.2,
+          "cumulativeKm": 55.1,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 115,
+          "platformSide": "right",
+          "notes": "Last major plains hub before the Nepean River and Blue Mountains foothills."
+        },
+        {
+          "stationName": "Emu Plains",
+          "distanceFromPrevKm": 2.3,
+          "cumulativeKm": 57.4,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Crosses Victoria Bridge over the Nepean River; base of the 1-in-33 climb."
+        },
+        {
+          "stationName": "Glenbrook",
+          "distanceFromPrevKm": 9.7,
+          "cumulativeKm": 67.1,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Ascends via Lapstone Zig Zag deviation and historic Glenbrook Tunnel."
+        },
+        {
+          "stationName": "Blaxland",
+          "distanceFromPrevKm": 4.4,
+          "cumulativeKm": 71.5,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Lower Blue Mountains ridge surrounded by eucalyptus forest."
+        },
+        {
+          "stationName": "Springwood",
+          "distanceFromPrevKm": 8.2,
+          "cumulativeKm": 79.7,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Mid-mountains township and key intercity turnback."
+        },
+        {
+          "stationName": "Hazelbrook",
+          "distanceFromPrevKm": 13.8,
+          "cumulativeKm": 93.5,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Winding sandstone cuttings climbing past Faulconbridge & Woodford."
+        },
+        {
+          "stationName": "Lawson",
+          "distanceFromPrevKm": 2.5,
+          "cumulativeKm": 96.0,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Upper-mid mountains village at 730 m elevation."
+        },
+        {
+          "stationName": "Wentworth Falls",
+          "distanceFromPrevKm": 6.6,
+          "cumulativeKm": 102.6,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Approaching the upper Blue Mountains plateau (867 m ASL)."
+        },
+        {
+          "stationName": "Leura",
+          "distanceFromPrevKm": 5.0,
+          "cumulativeKm": 107.6,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Garden village at 985 m elevation; crisp mountain air."
+        },
+        {
+          "stationName": "Katoomba",
+          "distanceFromPrevKm": 2.3,
+          "cumulativeKm": 109.9,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 65,
+          "platformSide": "right",
+          "notes": "Blue Mountains flagship destination (1,017 m ASL), gateway to the Three Sisters."
+        }
+      ]
+    }
+  ]
+}
