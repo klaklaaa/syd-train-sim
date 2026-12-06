@@ -68,6 +68,7 @@ export default function CabSimulator({ shift, onExitShift }) {
     boardingRemainingSec: 0,
     boardingEndTimeMs: 0,
     lastDoorPressMs: 0,
+    lastDoorCloseMs: 0,
     stationServedIndex: -1,
     vigilanceElapsed: 0,
     vigilanceWarning: false,
@@ -159,10 +160,11 @@ export default function CabSimulator({ shift, onExitShift }) {
   // Left / Right 3D Door Push-Buttons with 3s wall-clock boarding timer & immediate Guard Two-Bell
   const handleDoorPress = useCallback(
     (side) => {
-      const nowMs = performance.now();
+      const nowMs = Date.now();
       const s = simRef.current;
-      // Debounce rapid double-triggers (e.g., key bounce or rapid double-click)
-      if (nowMs - s.lastDoorPressMs < 260) return;
+      // Debounce rapid double-triggers & ignore stray presses right after door-close Guard Bell
+      if (nowMs - s.lastDoorPressMs < 350) return;
+      if (s.doorsOpenSide === null && nowMs - s.lastDoorCloseMs < 1200) return;
       s.lastDoorPressMs = nowMs;
 
       trainAudio.init();
@@ -187,6 +189,7 @@ export default function CabSimulator({ shift, onExitShift }) {
         // Close doors & IMMEDIATELY trigger Guard Two-Bell (ding-ding) + unlock traction!
         trainAudio.playDoorChime(false);
         s.doorsOpenSide = null;
+        s.lastDoorCloseMs = nowMs;
         setDoorsOpenSide(null);
 
         trainAudio.playGuardTwoBell();
@@ -397,7 +400,7 @@ export default function CabSimulator({ shift, onExitShift }) {
 
       // 1. Boarding 3-second wall-clock countdown
       if (s.stationPhase === 'boarding') {
-        s.boardingRemainingSec = Math.max(0, (s.boardingEndTimeMs - now) / 1000);
+        s.boardingRemainingSec = Math.max(0, (s.boardingEndTimeMs - Date.now()) / 1000);
         if (s.boardingRemainingSec <= 0) {
           s.stationPhase = 'ready_to_close';
           setStationPhase('ready_to_close');
