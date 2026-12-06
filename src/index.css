@@ -684,6 +684,199 @@ button {
   border-left: none;
 }
 
+/* ================= 3D TRAIN SHOWCASE ON SHIFT SELECT ================= */
+
+.showcase-3d-frame {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: #0d1526;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.showcase-overlay-badge {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  pointer-events: none;
+  background: rgba(11, 15, 23, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 6px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.showcase-overlay-badge span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+}
+
+.showcase-overlay-badge strong {
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.shift-page.entering-cab .shift-detail {
+  transition: transform 0.55s ease, opacity 0.55s ease;
+  transform: scale(1.015);
+}
+
+/* ================= 3D CAB CALLOUT TAGS ================= */
+
+.cab-3d-callout {
+  background: rgba(11, 15, 23, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ================= DRIVER'S BRIEFING ONBOARDING MODAL ================= */
+
+.onboarding-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 7, 14, 0.76);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 780px;
+  background: #111827;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 16px;
+  padding: 24px 26px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.onboarding-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.onboarding-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fbbf24;
+}
+
+.onboarding-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--text-primary);
+}
+
+.onboarding-sub {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.onboarding-skip-btn {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.onboarding-skip-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.onboarding-step {
+  background: #0b101b;
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.onboarding-step-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-step h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.onboarding-step p {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.onboarding-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.onboarding-tip {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 720px) {
+  .onboarding-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ================= 3D CAB SIMULATOR ================= */
 
 .cab-shell {

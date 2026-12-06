@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { ENVIRONMENT_META, formatDistance } from '../utils/routeHelpers';
 
@@ -109,14 +110,18 @@ export default function CabInterior3D({
   nextStop,
   distanceToNextMeters,
   doorsOpenSide,
+  boardingRemainingSec,
+  stationPhase,
   guardBellActive,
   vigilanceWarning,
   vigilanceCountdown,
   interlockBlocked,
+  showLabels,
   onNotchChange,
   onDoorPress,
   onVigilancePress,
   onHornPress,
+  onGuardBellClick,
 }) {
   const leverPivotRef = useRef(null);
   const speedNeedleRef = useRef(null);
@@ -243,7 +248,7 @@ export default function CabInterior3D({
       203
     );
 
-    // Bottom status bar: Notch + Interlock / Doors / Guard Bell
+    // Bottom status bar: Notch + Boarding / Doors / Guard Bell
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(18, 246, 478, 56);
     ctx.strokeStyle = '#334155';
@@ -261,6 +266,12 @@ export default function CabInterior3D({
     if (vigilanceWarning) {
       statusText = `VIGILANCE! ${Math.ceil(vigilanceCountdown)}s`;
       statusColor = '#ef4444';
+    } else if (stationPhase === 'boarding') {
+      statusText = `BOARDING ${boardingRemainingSec.toFixed(1)}s`;
+      statusColor = '#38bdf8';
+    } else if (stationPhase === 'ready_to_close') {
+      statusText = 'CLOSE DOORS NOW';
+      statusColor = '#fbbf24';
     } else if (doorsOpenSide) {
       statusText = `DOORS OPEN (${doorsOpenSide.toUpperCase()})`;
       statusColor = '#38bdf8';
@@ -284,6 +295,8 @@ export default function CabInterior3D({
     speedKmh,
     notch,
     doorsOpenSide,
+    boardingRemainingSec,
+    stationPhase,
     guardBellActive,
     vigilanceWarning,
     vigilanceCountdown,
@@ -583,7 +596,7 @@ export default function CabInterior3D({
       </group>
 
       {/* ===== 3. GLOWING 3D CAB DDU DISPLAY SCREEN ===== */}
-      <group position={[0.48, 0.67, -0.06]} rotation={[-0.3, -0.08, 0]}>
+      <group position={[0.48, 0.75, -0.09]} rotation={[-0.25, -0.08, 0]}>
         {/* Chunky monitor bezel */}
         <mesh castShadow receiveShadow>
           <boxGeometry args={[0.78, 0.5, 0.07]} />
@@ -723,8 +736,19 @@ export default function CabInterior3D({
         </mesh>
       </group>
 
-      {/* ===== 6. GUARD TWO-BELL INDICATOR ===== */}
-      <group position={[1.02, 0.55, 0.06]}>
+      {/* ===== 6. GUARD TWO-BELL INDICATOR (CLICKABLE) ===== */}
+      <group
+        position={[1.02, 0.55, 0.06]}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (onGuardBellClick) onGuardBellClick();
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredControl('guardBell');
+        }}
+        onPointerOut={() => setHoveredControl(null)}
+      >
         {/* Brass bell dome */}
         <mesh position={[0, 0.08, 0]} castShadow>
           <sphereGeometry args={[0.09, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
@@ -743,6 +767,11 @@ export default function CabInterior3D({
           <planeGeometry args={[0.24, 0.06]} />
           <meshBasicMaterial map={bellPlate} />
         </mesh>
+        {(showLabels || hoveredControl === 'guardBell') && (
+          <Html position={[0, 0.22, 0.06]} center distanceFactor={3.5}>
+            <div className="cab-3d-callout">B: Guard Bell</div>
+          </Html>
+        )}
       </group>
 
       {/* ===== 7. TWO-TONE HORN LEVER / BUTTON ===== */}
@@ -784,7 +813,29 @@ export default function CabInterior3D({
           <planeGeometry args={[0.18, 0.055]} />
           <meshBasicMaterial map={hornPlate} />
         </mesh>
+        {(showLabels || hoveredControl === 'horn') && (
+          <Html position={[0.06, 0.34, 0]} center distanceFactor={3.5}>
+            <div className="cab-3d-callout">H: Horn</div>
+          </Html>
+        )}
       </group>
+
+      {/* Floating 3D Callout Tags for Master Controller, Doors & Vigilance */}
+      {(showLabels || hoveredControl === 'master' || hoveredControl === 'notchUp' || hoveredControl === 'notchDown') && (
+        <Html position={[-0.78, 0.85, 0.2]} center distanceFactor={3.5}>
+          <div className="cab-3d-callout">W/S: Throttle / Brake</div>
+        </Html>
+      )}
+      {(showLabels || hoveredControl === 'doorLeft' || hoveredControl === 'doorRight') && (
+        <Html position={[0.1, 0.62, 0.28]} center distanceFactor={3.5}>
+          <div className="cab-3d-callout">L/R: Platform Doors</div>
+        </Html>
+      )}
+      {(showLabels || hoveredControl === 'vigilance') && (
+        <Html position={[0.68, 0.64, 0.28]} center distanceFactor={3.5}>
+          <div className="cab-3d-callout">Space: Vigilance</div>
+        </Html>
+      )}
     </group>
   );
 }

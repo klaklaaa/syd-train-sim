@@ -1,6 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import React, { useMemo, useState } from 'react';
 import { Play, TrainFront, Compass, Gauge, Layers, Sparkles } from 'lucide-react';
+import TrainShowcase3D from './TrainShowcase3D';
 import sydneyRailData, {
   ENVIRONMENT_META,
   getLineDestination,
@@ -9,109 +9,13 @@ import sydneyRailData, {
   getRollingStock,
 } from '../utils/routeHelpers';
 
-function ChunkyTangaraShowcase({ accentColor }) {
-  const groupRef = useRef(null);
-  const trackRef = useRef(null);
-
-  useFrame((state, delta) => {
-    const t = state.clock.elapsedTime;
-    if (groupRef.current) {
-      groupRef.current.position.y = 0.04 + Math.sin(t * 2.2) * 0.03;
-      groupRef.current.rotation.y = -0.35 + Math.sin(t * 0.35) * 0.08;
-    }
-    if (trackRef.current) {
-      trackRef.current.position.z = (t * 8) % 2.4;
-    }
-  });
-
-  return (
-    <>
-      <color attach="background" args={['#0b1220']} />
-      <fog attach="fog" args={['#0b1220', 14, 48]} />
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[12, 18, 10]} intensity={1.6} color="#fff4de" castShadow />
-      <pointLight position={[-6, 4, 6]} intensity={1.4} color="#38bdf8" />
-
-      {/* Scrolling viaduct & rails */}
-      <mesh position={[0, -0.45, -8]} receiveShadow>
-        <boxGeometry args={[6.4, 0.7, 64]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.85} />
-      </mesh>
-      <mesh position={[-0.72, -0.04, -8]}>
-        <boxGeometry args={[0.1, 0.12, 64]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.25} />
-      </mesh>
-      <mesh position={[0.72, -0.04, -8]}>
-        <boxGeometry args={[0.1, 0.12, 64]} />
-        <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.25} />
-      </mesh>
-      <group ref={trackRef}>
-        {Array.from({ length: 24 }, (_, i) => (
-          <mesh key={i} position={[0, -0.07, 8 - i * 2.4]}>
-            <boxGeometry args={[2.5, 0.08, 0.3]} />
-            <meshStandardMaterial color="#475569" roughness={0.9} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Chunky Roblox-style Double-Deck Sydney Train Showcase */}
-      <group ref={groupRef} position={[2.2, 0.04, -4.5]}>
-        {/* Main stainless-steel double-deck body */}
-        <mesh position={[0, 2.05, 0]} castShadow receiveShadow>
-          <boxGeometry args={[2.9, 3.6, 13.5]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.55} roughness={0.32} />
-        </mesh>
-        {/* Sloped Tangara nose */}
-        <mesh position={[0, 1.9, 7.1]} rotation={[0.22, 0, 0]} castShadow>
-          <boxGeometry args={[2.86, 3.2, 1.4]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.45} metalness={0.3} />
-        </mesh>
-        {/* Sydney Trains orange/accent front bumper */}
-        <mesh position={[0, 0.75, 7.72]}>
-          <boxGeometry args={[2.88, 0.9, 0.42]} />
-          <meshStandardMaterial color={accentColor} roughness={0.35} />
-        </mesh>
-        {/* Side livery band */}
-        <mesh position={[-1.47, 1.15, 0]}>
-          <boxGeometry args={[0.06, 0.52, 13.52]} />
-          <meshStandardMaterial color={accentColor} roughness={0.35} />
-        </mesh>
-        {/* Upper & lower tinted windows */}
-        <mesh position={[-1.47, 2.9, 0]}>
-          <boxGeometry args={[0.06, 0.85, 11.4]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.18} metalness={0.8} />
-        </mesh>
-        <mesh position={[-1.47, 1.8, 0]}>
-          <boxGeometry args={[0.06, 0.75, 11.4]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.18} metalness={0.8} />
-        </mesh>
-        {/* Twin warm headlights */}
-        <mesh position={[-0.75, 0.95, 7.95]}>
-          <sphereGeometry args={[0.16, 12, 12]} />
-          <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={2.6} />
-        </mesh>
-        <mesh position={[0.75, 0.95, 7.95]}>
-          <sphereGeometry args={[0.16, 12, 12]} />
-          <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={2.6} />
-        </mesh>
-        {/* Bogies */}
-        {[-4.2, 4.2].map((bz) => (
-          <mesh key={bz} position={[0, 0.35, bz]}>
-            <boxGeometry args={[2.2, 0.65, 2.4]} />
-            <meshStandardMaterial color="#1e293b" roughness={0.75} />
-          </mesh>
-        ))}
-      </group>
-    </>
-  );
-}
-
 export default function ShiftSelect({ onStartShift }) {
   const [selectedLineId, setSelectedLineId] = useState(sydneyRailData.lines[0].id);
   const [selectedExtensionId, setSelectedExtensionId] = useState(null);
   const [selectedTrainId, setSelectedTrainId] = useState(
     sydneyRailData.lines[0].assignedTrainId
   );
+  const [enteringCab, setEnteringCab] = useState(false);
 
   const selectedLine = useMemo(
     () =>
@@ -121,6 +25,7 @@ export default function ShiftSelect({ onStartShift }) {
   );
 
   const handleSelectLine = (line) => {
+    if (enteringCab) return;
     setSelectedLineId(line.id);
     setSelectedExtensionId(null);
     setSelectedTrainId(line.assignedTrainId);
@@ -150,15 +55,23 @@ export default function ShiftSelect({ onStartShift }) {
     ? Object.values(selectedLine.optionalExtensions)
     : [];
 
-  return (
-    <div className="shift-page">
-      {/* Live 3D Roblox-Style Backdrop */}
-      <div className="shift-3d-backdrop" aria-hidden="true">
-        <Canvas shadows dpr={[1, 1.5]} camera={{ position: [-6.5, 3.6, 8.2], fov: 46 }}>
-          <ChunkyTangaraShowcase accentColor={selectedLine.badgeColor} />
-        </Canvas>
-      </div>
+  const handleLaunchCab = () => {
+    if (enteringCab) return;
+    setEnteringCab(true);
+    setTimeout(() => {
+      onStartShift({
+        line: selectedLine,
+        train: activeTrain,
+        extensionId: selectedExtensionId,
+        stops: activeStops,
+        destination,
+        totalDistanceKm,
+      });
+    }, 620);
+  };
 
+  return (
+    <div className={`shift-page ${enteringCab ? 'entering-cab' : ''}`}>
       <header className="shift-header">
         <div className="shift-header-inner">
           <div className="brand-block">
@@ -230,7 +143,7 @@ export default function ShiftSelect({ onStartShift }) {
           </div>
         </section>
 
-        {/* Right Column: Detailed Shift Briefing & Station Preview */}
+        {/* Right Column: Detailed Shift Briefing, 3D Train Showcase & Station Preview */}
         <section className="shift-detail" aria-label="Selected Shift Briefing">
           <div className="detail-hero">
             <div className="detail-hero-left">
@@ -257,21 +170,20 @@ export default function ShiftSelect({ onStartShift }) {
               id="start-shift-button"
               type="button"
               className="start-shift-btn"
-              onClick={() =>
-                onStartShift({
-                  line: selectedLine,
-                  train: activeTrain,
-                  extensionId: selectedExtensionId,
-                  stops: activeStops,
-                  destination,
-                  totalDistanceKm,
-                })
-              }
+              onClick={handleLaunchCab}
+              disabled={enteringCab}
             >
               <Play size={17} fill="currentColor" />
-              Enter 3D Cab
+              {enteringCab ? 'Entering Cab...' : 'Enter 3D Cab'}
             </button>
           </div>
+
+          {/* Interactive 3D Roblox-Style Train Turntable Showcase */}
+          <TrainShowcase3D
+            train={activeTrain}
+            line={selectedLine}
+            enteringCab={enteringCab}
+          />
 
           {/* Consist & Optional Extension Controls */}
           <div className="config-row">

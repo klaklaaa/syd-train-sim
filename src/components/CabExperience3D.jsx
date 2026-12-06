@@ -37,14 +37,18 @@ export default function CabExperience3D({
   nextStop,
   distanceToNextMeters,
   doorsOpenSide,
+  boardingRemainingSec,
+  stationPhase,
   guardBellActive,
   vigilanceWarning,
   vigilanceCountdown,
   interlockBlocked,
+  showLabels,
   onNotchChange,
   onDoorPress,
   onVigilancePress,
   onHornPress,
+  onGuardBellClick,
 }) {
   const isLightRail = line.mode === 'light_rail';
 
@@ -73,14 +77,18 @@ export default function CabExperience3D({
           nextStop={nextStop}
           distanceToNextMeters={distanceToNextMeters}
           doorsOpenSide={doorsOpenSide}
+          boardingRemainingSec={boardingRemainingSec}
+          stationPhase={stationPhase}
           guardBellActive={guardBellActive}
           vigilanceWarning={vigilanceWarning}
           vigilanceCountdown={vigilanceCountdown}
           interlockBlocked={interlockBlocked}
+          showLabels={showLabels}
           onNotchChange={onNotchChange}
           onDoorPress={onDoorPress}
           onVigilancePress={onVigilancePress}
           onHornPress={onHornPress}
+          onGuardBellClick={onGuardBellClick}
         />
       </Canvas>
     </div>

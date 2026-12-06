@@ -7,18 +7,25 @@ import {
   FastForward,
   Award,
   X,
+  HelpCircle,
+  Tag,
 } from 'lucide-react';
 import CabExperience3D from './CabExperience3D';
 import RouteTracker from './RouteTracker';
+import DriverOnboarding from './DriverOnboarding';
 import { trainAudio } from '../audio/trainAudio';
 import { ENVIRONMENT_META } from '../utils/routeHelpers';
+
+const BOARDING_DURATION_SEC = 3.0;
+const VIGILANCE_INTERVAL_SEC = 30.0;
+const VIGILANCE_GRACE_SEC = 5.0;
 
 export default function CabSimulator({ shift, onExitShift }) {
   const { line, train, stops, destination, totalDistanceKm } = shift;
   const isChopper = train.id === 'tangara_t_set';
   const isLightRail = line.mode === 'light_rail';
 
-  // Simulation state
+  // Simulation telemetry state
   const [notch, setNotch] = useState(0); // -3 EMG, -2 FULL, -1 SVC, 0 COAST, 1..4 POWER
   const [speedKmh, setSpeedKmh] = useState(0);
   const [brakePressureKpa, setBrakePressureKpa] = useState(500);
@@ -26,26 +33,29 @@ export default function CabSimulator({ shift, onExitShift }) {
   const [distanceToNextMeters, setDistanceToNextMeters] = useState(0);
   const [traveledKm, setTraveledKm] = useState(0);
 
-  // Operational safety & interlock state
+  // Deterministic Station & Guard Two-Bell State Machine
+  // stationPhase: 'bell_cleared' | 'approaching' | 'boarding' | 'ready_to_close'
+  const [stationPhase, setStationPhase] = useState('bell_cleared');
   const [doorsOpenSide, setDoorsOpenSide] = useState(null); // null | 'left' | 'right'
-  const [stationServed, setStationServed] = useState(false);
-  const [awaitingGuardBell, setAwaitingGuardBell] = useState(false);
-  const [guardBellActive, setGuardBellActive] = useState(true); // Cleared to depart origin initially
+  const [boardingRemainingSec, setBoardingRemainingSec] = useState(0);
+  const [guardBellActive, setGuardBellActive] = useState(true);
   const [score, setScore] = useState(1000);
   const [statusMessage, setStatusMessage] = useState(
-    `Boarded at ${stops[0].stationName}. Click the 3D Master Controller (or press W) to depart.`
+    `Boarded at ${stops[0].stationName}. Guard Two-Bell ready — click 3D Master Controller (or W) to depart.`
   );
-  const [statusTone, setStatusTone] = useState('neutral'); // neutral | success | warning
+  const [statusTone, setStatusTone] = useState('neutral');
 
-  // Vigilance timer (triggers every 30s of movement)
+  // Vigilance timer (triggers every 30s of movement, 5s grace window)
   const [vigilanceWarning, setVigilanceWarning] = useState(false);
-  const [vigilanceCountdown, setVigilanceCountdown] = useState(7);
+  const [vigilanceCountdown, setVigilanceCountdown] = useState(VIGILANCE_GRACE_SEC);
 
-  // UI drawer & audio state
+  // UI overlays & audio state
+  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
   const [muted, setMuted] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
 
-  // Refs for smooth animation loop
+  // Authoritative simulation ref (prevents stale closures in RAF loop & key handlers)
   const simRef = useRef({
     notch: 0,
     speedKmh: 0,
@@ -53,210 +63,278 @@ export default function CabSimulator({ shift, onExitShift }) {
     currentStopIndex: 0,
     distanceToNextMeters: 0,
     traveledKm: 0,
+    stationPhase: 'bell_cleared',
     doorsOpenSide: null,
-    awaitingGuardBell: false,
+    boardingRemainingSec: 0,
+    boardingEndTimeMs: 0,
+    lastDoorPressMs: 0,
+    stationServedIndex: -1,
     vigilanceElapsed: 0,
     vigilanceWarning: false,
-    vigilanceCountdown: 7,
+    vigilanceCountdown: VIGILANCE_GRACE_SEC,
     lastVigBeep: 0,
     overspeedTimer: 0,
+    railJointAccumMeters: 0,
+    paused: true,
   });
 
-  // Sync key React states into ref
-  simRef.current.notch = notch;
-  simRef.current.doorsOpenSide = doorsOpenSide;
-  simRef.current.awaitingGuardBell = awaitingGuardBell;
-  simRef.current.currentStopIndex = currentStopIndex;
+  simRef.current.paused = showOnboarding;
 
   const activeStop = stops[currentStopIndex] || stops[stops.length - 1];
-  const interlockBlocked = doorsOpenSide !== null || awaitingGuardBell;
+  const interlockBlocked =
+    doorsOpenSide !== null ||
+    stationPhase === 'boarding' ||
+    stationPhase === 'ready_to_close';
 
   const showToast = useCallback((msg, tone = 'neutral') => {
     setStatusMessage(msg);
     setStatusTone(tone);
   }, []);
 
-  // Master Controller handler with traction interlock
+  // Master Controller handler with pneumatic air-release & traction interlock
   const handleNotchChange = useCallback(
     (nextNotch) => {
       const clamped = Math.max(-3, Math.min(4, nextNotch));
       trainAudio.init();
+      const s = simRef.current;
 
-      // Traction interlock: cannot apply power while doors open or awaiting guard two-bell
-      if (clamped > 0 && (simRef.current.doorsOpenSide !== null || simRef.current.awaitingGuardBell)) {
+      // Traction interlock: prevent applying power while doors are open or boarding
+      if (
+        clamped > 0 &&
+        (s.doorsOpenSide !== null ||
+          s.stationPhase === 'boarding' ||
+          s.stationPhase === 'ready_to_close')
+      ) {
         trainAudio.playClunk(true);
         showToast(
-          simRef.current.doorsOpenSide
-            ? 'TRACTION INTERLOCK: Close doors before applying power!'
-            : 'TRACTION INTERLOCK: Wait for Guard Two-Bell clearance!',
+          s.stationPhase === 'boarding'
+            ? `TRACTION INTERLOCK: Boarding in progress (${s.boardingRemainingSec.toFixed(1)}s left)!`
+            : 'TRACTION INTERLOCK: Close doors and receive Guard Two-Bell before applying power!',
           'warning'
         );
         return;
       }
 
-      if (clamped !== simRef.current.notch) {
+      if (clamped !== s.notch) {
+        const prevNotch = s.notch;
         trainAudio.playClunk(clamped === -3);
-        if (clamped < simRef.current.notch && clamped < 0) {
-          trainAudio.playAirBrakeHiss(clamped === -3 ? 0.65 : 0.32, clamped === -3 ? 0.48 : 0.26);
+
+        // Pneumatic air brake application hiss vs sharp air-release psshhh from stop
+        if (clamped < prevNotch && clamped < 0) {
+          trainAudio.playAirBrakeHiss(
+            clamped === -3 ? 0.65 : 0.35,
+            clamped === -3 ? 0.45 : 0.28
+          );
+        } else if (prevNotch < 0 && clamped >= 0 && s.speedKmh < 4) {
+          trainAudio.playAirBrakeRelease();
         }
-        simRef.current.notch = clamped;
+
+        s.notch = clamped;
         setNotch(clamped);
 
-        // If departing origin (index 0) and moving forward, advance target to stop 1
-        if (clamped > 0 && simRef.current.currentStopIndex === 0 && stops.length > 1) {
+        // Departing origin (index 0) advances target to stop 1
+        if (clamped > 0 && s.currentStopIndex === 0 && stops.length > 1) {
           const legMeters = stops[1].distanceFromPrevKm * 1000;
-          simRef.current.currentStopIndex = 1;
-          simRef.current.distanceToNextMeters = legMeters;
+          s.currentStopIndex = 1;
+          s.distanceToNextMeters = legMeters;
+          s.stationPhase = 'approaching';
           setCurrentStopIndex(1);
           setDistanceToNextMeters(legMeters);
-          setStationServed(false);
+          setStationPhase('approaching');
           setGuardBellActive(false);
           showToast(
             `Departing ${stops[0].stationName} → Next stop: ${stops[1].stationName} (${stops[1].platformSide.toUpperCase()} doors)`,
             'neutral'
           );
+        } else if (clamped > 0 && s.stationPhase === 'bell_cleared') {
+          s.stationPhase = 'approaching';
+          setStationPhase('approaching');
+          setGuardBellActive(false);
         }
       }
     },
     [showToast, stops]
   );
 
-  // Left / Right 3D Door Push-Buttons
+  // Left / Right 3D Door Push-Buttons with 3s wall-clock boarding timer & immediate Guard Two-Bell
   const handleDoorPress = useCallback(
     (side) => {
-      trainAudio.init();
+      const nowMs = performance.now();
       const s = simRef.current;
+      // Debounce rapid double-triggers (e.g., key bounce or rapid double-click)
+      if (nowMs - s.lastDoorPressMs < 260) return;
+      s.lastDoorPressMs = nowMs;
+
+      trainAudio.init();
+      const stop = stops[s.currentStopIndex] || stops[stops.length - 1];
 
       if (s.speedKmh > 1.2) {
         showToast('Cannot release doors while train is moving! Stop first.', 'warning');
         return;
       }
 
-      // Closing currently open doors
+      // Case 1: Doors are currently open on this side -> attempt to close
       if (s.doorsOpenSide === side) {
+        const remaining = Math.max(0, (s.boardingEndTimeMs - nowMs) / 1000);
+        if (s.stationPhase === 'boarding' && remaining > 0.05) {
+          showToast(
+            `Passengers still boarding (${remaining.toFixed(1)}s remaining)...`,
+            'neutral'
+          );
+          return;
+        }
+
+        // Close doors & IMMEDIATELY trigger Guard Two-Bell (ding-ding) + unlock traction!
         trainAudio.playDoorChime(false);
-        setDoorsOpenSide(null);
         s.doorsOpenSide = null;
+        setDoorsOpenSide(null);
 
-        if (currentStopIndex < stops.length - 1) {
-          setAwaitingGuardBell(true);
-          s.awaitingGuardBell = true;
-          showToast('Doors closed — awaiting Guard Two-Bell...', 'neutral');
+        trainAudio.playGuardTwoBell();
+        s.stationPhase = 'bell_cleared';
+        setStationPhase('bell_cleared');
+        setGuardBellActive(true);
 
-          // Guard Two-Bell chime after 1.1s
-          setTimeout(() => {
-            trainAudio.playGuardTwoBell();
-            setAwaitingGuardBell(false);
-            simRef.current.awaitingGuardBell = false;
-            setGuardBellActive(true);
-
-            // Advance target to next station
-            const nextIdx = Math.min(stops.length - 1, simRef.current.currentStopIndex + 1);
-            if (nextIdx > simRef.current.currentStopIndex) {
-              const nextLeg = stops[nextIdx].distanceFromPrevKm * 1000;
-              simRef.current.currentStopIndex = nextIdx;
-              simRef.current.distanceToNextMeters = nextLeg;
-              setCurrentStopIndex(nextIdx);
-              setDistanceToNextMeters(nextLeg);
-              setStationServed(false);
-              showToast(
-                `GUARD TWO-BELL (Ding-Ding)! Right-Away to ${stops[nextIdx].stationName}.`,
-                'success'
-              );
-            }
-          }, 1100);
+        if (s.currentStopIndex < stops.length - 1) {
+          const nextIdx = s.currentStopIndex + 1;
+          const nextLeg = stops[nextIdx].distanceFromPrevKm * 1000;
+          s.currentStopIndex = nextIdx;
+          s.distanceToNextMeters = nextLeg;
+          setCurrentStopIndex(nextIdx);
+          setDistanceToNextMeters(nextLeg);
+          showToast(
+            `GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away to ${stops[nextIdx].stationName}.`,
+            'success'
+          );
         } else {
-          showToast(`Shift complete at ${activeStop.stationName}! Final Score: ${score} pts`, 'success');
+          showToast(
+            `GUARD TWO-BELL! Shift complete at ${stop.stationName}. Final Score: ${score} pts`,
+            'success'
+          );
         }
         return;
       }
 
-      // Opening doors when stopped near platform
-      if (s.distanceToNextMeters > 65) {
-        showToast('Not aligned with station platform! Approach within 65 m of stop marker.', 'warning');
-        return;
-      }
-
-      const expectedSide = activeStop.platformSide;
-      if (side !== expectedSide) {
-        trainAudio.playVigilanceBeep(true);
-        setScore((prev) => Math.max(0, prev - 75));
+      // Case 2: Other side is open -> remind to close open side first
+      if (s.doorsOpenSide !== null) {
         showToast(
-          `WRONG PLATFORM SIDE! ${activeStop.stationName} platform is on the ${expectedSide.toUpperCase()} (-75 pts)`,
+          `Close ${s.doorsOpenSide.toUpperCase()} doors first!`,
           'warning'
         );
         return;
       }
 
-      // Correct platform side opened!
+      // Case 3: Opening doors at a station platform
+      if (Math.abs(s.distanceToNextMeters) > 65) {
+        showToast(
+          'Not aligned with station platform! Approach within 65 m of the 8-Car Stop marker.',
+          'warning'
+        );
+        return;
+      }
+
+      const expectedSide = stop.platformSide;
+      if (side !== expectedSide) {
+        trainAudio.playVigilanceBeep(true);
+        setScore((prev) => Math.max(0, prev - 75));
+        showToast(
+          `WRONG PLATFORM SIDE! ${stop.stationName} platform is on the ${expectedSide.toUpperCase()} (-75 pts)`,
+          'warning'
+        );
+        return;
+      }
+
+      // Correct platform side opened -> start 3-second wall-clock boarding timer!
       trainAudio.playDoorChime(true);
-      setDoorsOpenSide(side);
       s.doorsOpenSide = side;
+      s.stationPhase = 'boarding';
+      s.boardingRemainingSec = BOARDING_DURATION_SEC;
+      s.boardingEndTimeMs = nowMs + BOARDING_DURATION_SEC * 1000;
+      setDoorsOpenSide(side);
+      setStationPhase('boarding');
+      setBoardingRemainingSec(BOARDING_DURATION_SEC);
       setGuardBellActive(false);
 
-      if (!stationServed) {
+      if (s.stationServedIndex !== s.currentStopIndex) {
+        s.stationServedIndex = s.currentStopIndex;
         const stopAccuracy = Math.abs(s.distanceToNextMeters);
         const bonus = stopAccuracy <= 15 ? 100 : stopAccuracy <= 35 ? 60 : 30;
-        setStationServed(true);
         setScore((prev) => prev + bonus);
         showToast(
-          `Doors open (${side.toUpperCase()}) at ${activeStop.stationName} — Boarding (+${bonus} pts). Press ${side.toUpperCase()} again to close.`,
+          `Doors open (${side.toUpperCase()}) at ${stop.stationName} (+${bonus} pts) — Boarding (3s)...`,
           'success'
+        );
+      } else {
+        showToast(
+          `Doors reopened (${side.toUpperCase()}) at ${stop.stationName} — Boarding (3s)...`,
+          'neutral'
         );
       }
     },
-    [activeStop, currentStopIndex, score, showToast, stationServed, stops]
+    [score, showToast, stops]
   );
 
-  // Yellow 3D Vigilance Mushroom Button
+  // Direct clickable Guard Bell test (never corrupts station state)
+  const handleGuardBellClick = useCallback(() => {
+    trainAudio.init();
+    trainAudio.playGuardTwoBell();
+    setGuardBellActive(true);
+    showToast('Guard Two-Bell test chime (ding-ding).', 'success');
+  }, [showToast]);
+
+  // Yellow 3D Vigilance Mushroom Button (Space / V / Click)
   const handleVigilancePress = useCallback(() => {
     trainAudio.init();
     trainAudio.playClunk(false);
+    const wasWarning = simRef.current.vigilanceWarning;
     simRef.current.vigilanceElapsed = 0;
     simRef.current.vigilanceWarning = false;
-    simRef.current.vigilanceCountdown = 7;
+    simRef.current.vigilanceCountdown = VIGILANCE_GRACE_SEC;
     setVigilanceWarning(false);
-    setVigilanceCountdown(7);
-    if (vigilanceWarning) {
+    setVigilanceCountdown(VIGILANCE_GRACE_SEC);
+    if (wasWarning) {
       setScore((prev) => prev + 25);
       showToast('Vigilance acknowledged (+25 pts).', 'success');
     } else {
       showToast('Vigilance timer reset.', 'neutral');
     }
-  }, [showToast, vigilanceWarning]);
+  }, [showToast]);
 
   // Two-Tone Horn
   const handleHornPress = useCallback(() => {
     trainAudio.playTwoToneHorn(isLightRail);
   }, [isLightRail]);
 
-  // Jump near a specific station approach (for testing transitions & L/R doors)
+  // Jump cleanly to any station approach (or directly aligned at platform if stopped)
   const handleJumpToStop = useCallback(
     (targetIdx) => {
       trainAudio.init();
       const idx = Math.max(0, Math.min(stops.length - 1, targetIdx));
       const targetStop = stops[idx];
-      const approachMeters = idx === 0 ? 0 : 190;
+      const approachMeters = idx === 0 ? 0 : 120;
       const newTraveled = Math.max(0, targetStop.cumulativeKm - approachMeters / 1000);
 
-      simRef.current.currentStopIndex = idx;
-      simRef.current.distanceToNextMeters = approachMeters;
-      simRef.current.traveledKm = newTraveled;
-      simRef.current.speedKmh = idx === 0 ? 0 : Math.min(48, targetStop.maxSpeedKmh * 0.7);
-      simRef.current.notch = 0;
-      simRef.current.doorsOpenSide = null;
-      simRef.current.awaitingGuardBell = false;
-      simRef.current.vigilanceElapsed = 0;
-      simRef.current.vigilanceWarning = false;
+      const s = simRef.current;
+      s.currentStopIndex = idx;
+      s.distanceToNextMeters = approachMeters;
+      s.traveledKm = newTraveled;
+      s.speedKmh = idx === 0 ? 0 : Math.min(36, targetStop.maxSpeedKmh * 0.6);
+      s.notch = 0;
+      s.doorsOpenSide = null;
+      s.stationPhase = idx === 0 ? 'bell_cleared' : 'approaching';
+      s.boardingRemainingSec = 0;
+      s.vigilanceElapsed = 0;
+      s.vigilanceWarning = false;
+      s.vigilanceCountdown = VIGILANCE_GRACE_SEC;
 
       setCurrentStopIndex(idx);
       setDistanceToNextMeters(approachMeters);
       setTraveledKm(newTraveled);
-      setSpeedKmh(simRef.current.speedKmh);
+      setSpeedKmh(s.speedKmh);
       setNotch(0);
       setDoorsOpenSide(null);
-      setAwaitingGuardBell(false);
-      setStationServed(false);
+      setStationPhase(s.stationPhase);
+      setBoardingRemainingSec(0);
+      setGuardBellActive(idx === 0);
       setVigilanceWarning(false);
 
       showToast(
@@ -270,29 +348,37 @@ export default function CabSimulator({ shift, onExitShift }) {
   // Keyboard backup controls
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.repeat) return;
+      if (e.repeat || simRef.current.paused) return;
       if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
         handleNotchChange(simRef.current.notch + 1);
       } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
         handleNotchChange(simRef.current.notch - 1);
-      } else if (e.code === 'Space') {
-        e.preventDefault();
+      } else if (e.key === 'e' || e.key === 'E' || e.key === 'x' || e.key === 'X') {
         handleNotchChange(-3);
+      } else if (e.code === 'Space' || e.key === 'v' || e.key === 'V') {
+        e.preventDefault();
+        handleVigilancePress();
       } else if (e.key === 'l' || e.key === 'L') {
         handleDoorPress('left');
       } else if (e.key === 'r' || e.key === 'R') {
         handleDoorPress('right');
-      } else if (e.key === 'v' || e.key === 'V') {
-        handleVigilancePress();
       } else if (e.key === 'h' || e.key === 'H') {
         handleHornPress();
+      } else if (e.key === 'b' || e.key === 'B') {
+        handleGuardBellClick();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleDoorPress, handleHornPress, handleNotchChange, handleVigilancePress]);
+  }, [
+    handleDoorPress,
+    handleGuardBellClick,
+    handleHornPress,
+    handleNotchChange,
+    handleVigilancePress,
+  ]);
 
-  // Main physics & vigilance loop
+  // Main physics, boarding timer, wheel-on-rail rhythm, and vigilance loop
   useEffect(() => {
     let frameId = 0;
     let lastTime = performance.now();
@@ -304,6 +390,27 @@ export default function CabSimulator({ shift, onExitShift }) {
       lastTime = now;
 
       const s = simRef.current;
+      if (s.paused) {
+        trainAudio.updateMotor(0, 0, isChopper);
+        return;
+      }
+
+      // 1. Boarding 3-second wall-clock countdown
+      if (s.stationPhase === 'boarding') {
+        s.boardingRemainingSec = Math.max(0, (s.boardingEndTimeMs - now) / 1000);
+        if (s.boardingRemainingSec <= 0) {
+          s.stationPhase = 'ready_to_close';
+          setStationPhase('ready_to_close');
+          setBoardingRemainingSec(0);
+          const sideLabel = (s.doorsOpenSide || 'right').toUpperCase();
+          showToast(
+            `Boarding complete! Press ${sideLabel} door button to close doors & receive Guard Two-Bell.`,
+            'success'
+          );
+        }
+      }
+
+      // 2. Train acceleration / braking physics
       const maxAccel = train.accelerationMs2 || 0.85;
       const maxDecel = train.decelerationMs2 || 1.0;
 
@@ -311,33 +418,37 @@ export default function CabSimulator({ shift, onExitShift }) {
       if (s.notch > 0) {
         accelMs2 = (s.notch / 4) * maxAccel;
       } else if (s.notch === 0) {
-        // Gentle aerodynamic & rolling resistance
         accelMs2 = s.speedKmh > 0.2 ? -0.05 : 0;
       } else if (s.notch === -1) {
-        accelMs2 = -0.45 * maxDecel;
+        accelMs2 = -0.55 * maxDecel;
       } else if (s.notch === -2) {
-        accelMs2 = -0.95 * maxDecel;
+        accelMs2 = -1.15 * maxDecel;
       } else if (s.notch === -3) {
-        accelMs2 = -1.6 * maxDecel;
+        accelMs2 = -1.9 * maxDecel;
       }
 
       const currentMs = s.speedKmh / 3.6;
       const nextMs = Math.max(0, Math.min(train.maxSpeedKmh / 3.6, currentMs + accelMs2 * dt));
       s.speedKmh = nextMs * 3.6;
 
-      // Brake pipe pressure simulation (500 kPa release -> drops to 0 in emergency)
+      // Brake pipe pressure (500 kPa release -> drops to 120 kPa in emergency)
       const targetPressure =
         s.notch >= 0 ? 500 : s.notch === -1 ? 420 : s.notch === -2 ? 320 : 120;
       s.brakePressureKpa += (targetPressure - s.brakePressureKpa) * Math.min(1, dt * 4.5);
 
-      // Advance distance
+      // 3. Advance distance + trigger steel wheel-on-rail joint rhythm (ba-dum... ba-dum)
       const deltaMeters = nextMs * dt;
       if (deltaMeters > 0) {
         s.distanceToNextMeters -= deltaMeters;
         s.traveledKm = Math.min(totalDistanceKm, s.traveledKm + deltaMeters / 1000);
+        s.railJointAccumMeters += deltaMeters;
+        if (s.railJointAccumMeters >= 18) {
+          s.railJointAccumMeters -= 18;
+          trainAudio.playTrackJointClack(s.speedKmh);
+        }
       }
 
-      // Overspeed penalty check
+      // 4. Overspeed penalty check
       const segLimit = stops[s.currentStopIndex]?.maxSpeedKmh || 80;
       if (s.speedKmh > segLimit + 5) {
         s.overspeedTimer += dt;
@@ -350,23 +461,22 @@ export default function CabSimulator({ shift, onExitShift }) {
         s.overspeedTimer = 0;
       }
 
-      // Vigilance 30-second cycle while moving
+      // 5. Vigilance 30s cycle with 5s grace window
       if (s.speedKmh > 5) {
         s.vigilanceElapsed += dt;
-        if (s.vigilanceElapsed >= 30 && !s.vigilanceWarning) {
+        if (s.vigilanceElapsed >= VIGILANCE_INTERVAL_SEC && !s.vigilanceWarning) {
           s.vigilanceWarning = true;
-          s.vigilanceCountdown = 7;
+          s.vigilanceCountdown = VIGILANCE_GRACE_SEC;
           setVigilanceWarning(true);
-          showToast('VIGILANCE ALERT! Press yellow 3D mushroom button (or V)!', 'warning');
+          showToast('VIGILANCE ALERT! Press yellow 3D mushroom button (or Space) within 5s!', 'warning');
         }
         if (s.vigilanceWarning) {
           s.vigilanceCountdown -= dt;
-          if (now - s.lastVigBeep > 700) {
+          if (now - s.lastVigBeep > 650) {
             s.lastVigBeep = now;
-            trainAudio.playVigilanceBeep(s.vigilanceCountdown < 3);
+            trainAudio.playVigilanceBeep(s.vigilanceCountdown < 2.2);
           }
           if (s.vigilanceCountdown <= 0) {
-            // Automatic Emergency Brake!
             s.vigilanceWarning = false;
             s.vigilanceElapsed = 0;
             s.notch = -3;
@@ -379,10 +489,10 @@ export default function CabSimulator({ shift, onExitShift }) {
         }
       }
 
-      // Update Web Audio traction motor
+      // 6. Update procedural Web Audio traction motor & brake-shoe friction
       trainAudio.updateMotor(s.speedKmh, s.notch, isChopper);
 
-      // Sync React HUD / 3D DDU at ~15 Hz
+      // Sync React HUD & 3D DDU at ~15 Hz
       uiSyncAccum += dt;
       if (uiSyncAccum >= 0.065) {
         uiSyncAccum = 0;
@@ -390,6 +500,9 @@ export default function CabSimulator({ shift, onExitShift }) {
         setBrakePressureKpa(s.brakePressureKpa);
         setDistanceToNextMeters(s.distanceToNextMeters);
         setTraveledKm(s.traveledKm);
+        if (s.stationPhase === 'boarding') {
+          setBoardingRemainingSec(s.boardingRemainingSec);
+        }
         if (s.vigilanceWarning) {
           setVigilanceCountdown(Math.max(0, s.vigilanceCountdown));
         }
@@ -401,7 +514,15 @@ export default function CabSimulator({ shift, onExitShift }) {
       cancelAnimationFrame(frameId);
       trainAudio.updateMotor(0, 0, isChopper);
     };
-  }, [isChopper, showToast, stops, totalDistanceKm, train.accelerationMs2, train.decelerationMs2, train.maxSpeedKmh]);
+  }, [
+    isChopper,
+    showToast,
+    stops,
+    totalDistanceKm,
+    train.accelerationMs2,
+    train.decelerationMs2,
+    train.maxSpeedKmh,
+  ]);
 
   const handleToggleMute = () => {
     const next = !muted;
@@ -422,14 +543,18 @@ export default function CabSimulator({ shift, onExitShift }) {
         nextStop={activeStop}
         distanceToNextMeters={distanceToNextMeters}
         doorsOpenSide={doorsOpenSide}
+        boardingRemainingSec={boardingRemainingSec}
+        stationPhase={stationPhase}
         guardBellActive={guardBellActive}
         vigilanceWarning={vigilanceWarning}
         vigilanceCountdown={vigilanceCountdown}
         interlockBlocked={interlockBlocked}
+        showLabels={showLabels}
         onNotchChange={handleNotchChange}
         onDoorPress={handleDoorPress}
         onVigilancePress={handleVigilancePress}
         onHornPress={handleHornPress}
+        onGuardBellClick={handleGuardBellClick}
       />
 
       {/* Minimal Diegetic Corner Status Pill (Top Left) */}
@@ -447,7 +572,12 @@ export default function CabSimulator({ shift, onExitShift }) {
 
         <span
           className="line-badge"
-          style={{ backgroundColor: line.badgeColor, minWidth: 38, height: 26, fontSize: '0.8rem' }}
+          style={{
+            backgroundColor: line.badgeColor,
+            minWidth: 38,
+            height: 26,
+            fontSize: '0.8rem',
+          }}
         >
           {line.code}
         </span>
@@ -483,6 +613,17 @@ export default function CabSimulator({ shift, onExitShift }) {
         </button>
 
         <button
+          id="toggle-labels-btn"
+          type="button"
+          className={`pill-icon-btn ${showLabels ? 'accent' : ''}`}
+          onClick={() => setShowLabels((prev) => !prev)}
+          title="Toggle 3D Cab Control Callout Labels"
+        >
+          <Tag size={14} />
+          <span>Labels</span>
+        </button>
+
+        <button
           id="toggle-tracker-btn"
           type="button"
           className="pill-icon-btn"
@@ -490,7 +631,20 @@ export default function CabSimulator({ shift, onExitShift }) {
           title="Toggle Route Progress Tracker"
         >
           {trackerOpen ? <X size={15} /> : <List size={15} />}
-          <span>Route ({currentStopIndex + 1}/{stops.length})</span>
+          <span>
+            Route ({currentStopIndex + 1}/{stops.length})
+          </span>
+        </button>
+
+        <button
+          id="open-help-btn"
+          type="button"
+          className="pill-icon-btn"
+          onClick={() => setShowOnboarding(true)}
+          title="Open Driver's Briefing & Controls Guide"
+        >
+          <HelpCircle size={15} />
+          <span>?</span>
         </button>
 
         <button
@@ -504,17 +658,14 @@ export default function CabSimulator({ shift, onExitShift }) {
         </button>
       </div>
 
-      {/* Subtle Diegetic Cab Status Toast (Bottom Center, above 3D console) */}
-      <div
-        id="cab-status-toast"
-        className={`cab-diegetic-toast ${statusTone}`}
-      >
+      {/* Subtle Diegetic Cab Status Toast */}
+      <div id="cab-status-toast" className={`cab-diegetic-toast ${statusTone}`}>
         {statusMessage}
       </div>
 
-      {/* Subtle Keyboard Hint */}
+      {/* Subtle Keyboard Shortcut Bar */}
       <div className="cab-key-hint">
-        Click 3D levers &amp; buttons · Keys: W/S Power · Space EMG · L/R Doors · V Vigilance · H Horn
+        Click 3D controls · W/S Throttle/Brake · E Emergency · L/R Doors · Space Vigilance · H Horn · B Guard Bell
       </div>
 
       {/* Collapsible Route Progress Tracker Drawer */}
@@ -534,6 +685,19 @@ export default function CabSimulator({ shift, onExitShift }) {
             }}
           />
         </div>
+      )}
+
+      {/* Skippable Driver's Briefing Overlay */}
+      {showOnboarding && (
+        <DriverOnboarding
+          trainName={train.name}
+          lineCode={line.code}
+          lineName={line.name}
+          onClose={() => {
+            trainAudio.init();
+            setShowOnboarding(false);
+          }}
+        />
       )}
     </div>
   );
