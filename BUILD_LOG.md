@@ -1,0 +1,68 @@
+### Sydney Rail Shift — Living Build Log & Case Study
+
+## Overview
+
+This document is the living engineering and design changelog for **Sydney Rail Shift**, a browser-based 3D Sydney rail and light rail cab simulator. Every future feature, bug fix, or design iteration appends a concise reverse-chronological bullet entry under **Recent Updates** and adds a row to the **Commit Timeline** so the full engineering story stays ready for case study and notebook tracking.
+
+- **Repository:** https://github.com/klaklaaa/syd-train-sim
+- **Live Deployment (GitHub Pages):** https://klaklaaa.github.io/syd-train-sim/
+
+---
+
+## Recent Updates
+
+- **2026-12-06 (`88ee590`)** — Fixed the 3-second passenger boarding countdown to use consistent `Date.now()` wall-clock timing (eliminating software-WebGL FPS drift) and added a post-door-close Guard Two-Bell cooldown so stray key repeats never overwrite the *"GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away"* confirmation.
+- **2026-12-06 (`af3482b`)** — Shipped Phase 2 refinements:
+  - **Interactive 3D Train Showcase (`TrainShowcase3D.jsx`):** Added a drag-to-orbit Roblox-style 3D turntable right inside the Shift Select rolling stock panel with distinct 3D models for the Tangara (T Set), Waratah (B Set), Millennium (M Set), OSCAR (H Set), Mariyung (D Set), and articulated CAF Urbos 3 tram, plus a smooth camera zoom transition into the front windshield on *"Enter 3D Cab"*.
+  - **Driver's Briefing & 3D Cab Callouts (`DriverOnboarding.jsx`):** Added a skippable 4-step visual briefing overlay (reopenable via `?` Help) and toggleable floating 3D callout tags (`W/S`, `L/R`, `Space`, `H`, `B`) over the 3D cab levers and buttons; raised the 3D DDU display so all 4 telemetry rows clear the console lip cleanly.
+  - **Guard Two-Bell Station State Machine (`CabSimulator.jsx`):** Rebuilt station boarding as a deterministic state machine (`approaching` → `boarding` 3s → `ready_to_close` → `bell_cleared`) with traction interlock, immediate *ding-ding* clearance on door close, and clickable 3D bell testing.
+  - **Heavy Rail / Light Rail Web Audio Overhaul (`trainAudio.js`):** Replaced basic tones with a stepped Tangara GTO chopper multi-harmonic whine (`200 → 400 → 800 Hz`) + `55–110 Hz` motor rumble, speed-scaled steel wheel-on-rail joint clacks (`ba-dum... ba-dum`), compressed-air brake hiss, brake-shoe friction rumble, pneumatic air-release *psshhh*, dual-chime Sydney Trains air horn (`311 Hz + 370 Hz` with feedback delay reverb), and metallic `1200 Hz + 1600 Hz` Guard Two-Bell.
+- **2026-12-06 (`9570826`)** — Configured automated GitHub Pages deployment (`.github/workflows/deploy.yml`) and relative Vite asset paths (`base: './'`) for cross-device mobile/tablet/desktop access.
+- **2026-12-06 (`6820ab8`)** — Initial MVP build of **Sydney Rail Shift**: verified Transport for NSW dataset (`src/data/sydneyRailData.json`), 3D-backed *"Choose Your Shift Today"* menu, Roblox-inspired 3D Tangara cab interior with clickable 3D levers/gauges/DDU screen, procedural 3D track world (tunnels, viaducts, suburban corridors, street tramway, block signals, speed boards, `8-Car Stop` platforms), collapsible Route Progress Tracker, and procedural Web Audio foundation.
+
+---
+
+## Project Vision & Target Audience
+
+**Sydney Rail Shift** is a custom-built, 3D Roblox-inspired Sydney rail simulator crafted for a **Tangara / Sydney Trains enthusiast**. Instead of flat 2D web buttons or generic arcade tracks, it puts the player directly behind a chunky, tactile 3D cab desk with authentic Transport for NSW routes, real inter-station distances, NSW left-hand running platform sides (`Left` vs. `Right`), genuine tunnel-to-surface transitions, and real Sydney rail operational procedures (30-second Vigilance deadman's check, door traction interlocks, and the Guard Two-Bell departure signal).
+
+---
+
+## Tech Stack & Design System
+
+- **Frontend Framework & Bundler:** Vite 8 + React 19 (JSX)
+- **3D Rendering Engine:** Three.js + React Three Fiber (`@react-three/fiber`) + `@react-three/drei` (`OrbitControls`, `Html` 3D callouts) using chunky low-to-mid poly geometry, `MeshStandardMaterial` PBR lighting, soft directional shadows, warm cab console glow, and subtle camera sway / track-joint vibration.
+- **Styling & Design System:** Custom Vanilla CSS (`src/index.css`) built around official Transport for NSW palette accents — Sydney Trains Orange (`#F97316`), T4 Azure Blue (`#005AA3`), T8 Green (`#00954C`), Light Rail Red (`#BE1622`), Metro Teal (`#009B77`), and NSW TrainLink Intercity Purple (`#6B21A8`) & Gold (`#F99D1C`) — paired with `Inter` and `JetBrains Mono` typography and minimal diegetic HUD pills.
+- **Procedural Audio:** Pure Web Audio API synthesizer (`src/audio/trainAudio.js`) with zero external MP3/WAV dependencies.
+- **Network Dataset:** Verified Transport for NSW JSON dataset (`src/data/sydneyRailData.json`) powering shift selection, rolling stock physics, 3D environment transitions, speed limits, and platform door sides.
+
+---
+
+## Lines, Rolling Stock & Key Iterations
+
+### Authentic Fleet & Route Roster (`src/data/sydneyRailData.json`)
+
+| Line | Route | Primary Consist | Alternate Consist | Stops | Key Environments |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **T4** *(Hero Shift)* | Bondi Junction → Hurstville *(+ optional Cronulla / Waterfall extensions)* | **Tangara (T Set)** (`1988–1995` GTO Chopper) | OSCAR (H Set) | 19 base (31 Cronulla / 29 Waterfall) | Eastern Suburbs underground tunnel (Bondi Jct–Redfern), Rushcutters/Woolloomooloo & Wolli Creek viaducts, surface Illawarra corridor |
+| **T8** | Central → Macarthur via Airport Link | **Waratah Series 2 (B Set)** | Millennium (M Set) | 25 | 10 km Airport Link underground tunnel (Central–Wolli Creek), surface East Hills & Main South, Georges River viaduct |
+| **L1** | Central Grand Concourse → Dulwich Hill | **CAF Urbos 3** (Articulated Light Rail) | — | 23 | Street-running Haymarket (`20 km/h`), dedicated goods corridor, Pyrmont & Glebe tunnels, Wentworth Park & Glebe brick viaducts |
+| **BMT** | Central → Parramatta → Penrith → Katoomba | **Mariyung (D Set)** | OSCAR (H Set) | 14 | `115 km/h` Main Western plains, Nepean River viaduct, Glenbrook tunnel, Blue Mountains ridge (`1,017 m ASL`) |
+
+### Key Engineering & UX Iterations
+
+1. **Interactive 3D Tangara Cab (`CabInterior3D.jsx`):** Clickable/draggable 3D Master Power/Brake T-bar controller (`EMG`, `FULL`, `SVC`, `COAST`, `P1–P4`), recessed analog speedometer & brake pipe pressure gauges with rotating 3D needles, glowing 3D DDU screen (fixed for React 19 StrictMode `CanvasTexture` lifecycle), raised illuminated Left/Right door switches, clickable Guard Two-Bell dome, yellow 3D Vigilance mushroom button, and red Two-Tone Horn lever.
+2. **3D Train Showcase Turntable (`TrainShowcase3D.jsx`):** Embedded live 3D rolling stock preview with drag-to-orbit controls and smooth cab-entry camera zoom transition.
+3. **Driver Onboarding & Callouts (`DriverOnboarding.jsx`):** Skippable 4-step cab briefing modal + `?` Help toggle + toggleable 3D control callout tags (`Labels`).
+4. **Guard Two-Bell State Machine & Heavy Rail Audio (`CabSimulator.jsx`, `trainAudio.js`):** Deterministic station boarding loop with wall-clock 3-second boarding timer, immediate *ding-ding* departure clearance, traction interlock, stepped GTO chopper harmonics, speed-scaled rail-joint rhythm, and pneumatic air brakes.
+
+---
+
+## Commit Timeline
+
+| Commit | Date | Milestone |
+| :--- | :--- | :--- |
+| `6820ab8` | 2026-12-06 | Initial MVP: TfNSW rail dataset (`T4`, `T8`, `L1`, `BMT`), Shift Select menu, Roblox-style 3D R3F Tangara cab & track world, Route Tracker, and Web Audio foundation |
+| `9570826` | 2026-12-06 | GitHub Pages automated deployment workflow (`.github/workflows/deploy.yml`) and relative Vite base path |
+| `af3482b` | 2026-12-06 | Phase 2: Interactive 3D Train Showcase turntable, `<DriverOnboarding />` & 3D cab callouts, Guard Two-Bell state machine, and heavy/light rail Web Audio overhaul |
+| `88ee590` | 2026-12-06 | Fix wall-clock `Date.now()` boarding timer alignment and post-door-close Guard Bell cooldown |
