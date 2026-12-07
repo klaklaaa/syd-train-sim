@@ -11,6 +11,7 @@ This document is the living engineering and design changelog for **Sydney Rail S
 
 ## Recent Updates
 
+- **2026-12-06 (`4a46454`)** — Lifted Light / Dark Mode into a global `ThemeContext` (`localStorage`-persisted) delivering cohesive Light and Dark UI parity across the Shift Select screen, `<DriverOnboarding />` briefing modal, in-cab HUD pills, Route Progress Tracker drawer, Shift Complete summary modal, and floating 3D cab callout tooltips (plus a mid-shift theme toggle in the cab HUD), while keeping outside-the-windshield 3D world lighting physically driven by `sydneyRailData.json` (dark sodium-lit tunnels vs. bright daylight surface/viaducts).
 - **2026-12-06 (`1d78a90`)** — Refined the **"Choose Your Shift Today"** landing screen based on user playtesting feedback: removed the 4 non-interactive header network pills and the `ROUTE TERMINATION OPTION` block, and added a landing-page-only **Light / Dark Mode** toggle (`localStorage`-persisted, defaulting to crisp daylight TfNSW Light Mode with bright studio lighting on the 3D train showcase turntable while keeping the 3D cab driving view untouched).
 - **2026-12-06 (`88ee590`)** — Fixed the 3-second passenger boarding countdown to use consistent `Date.now()` wall-clock timing (eliminating software-WebGL FPS drift) and added a post-door-close Guard Two-Bell cooldown so stray key repeats never overwrite the *"GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away"* confirmation.
 - **2026-12-06 (`af3482b`)** — Shipped Phase 2 refinements:
@@ -69,3 +70,4 @@ This document is the living engineering and design changelog for **Sydney Rail S
 | `88ee590` | 2026-12-06 | Fix wall-clock `Date.now()` boarding timer alignment and post-door-close Guard Bell cooldown |
 | `fc30662` | 2026-12-06 | Create living `BUILD_LOG.md` changelog for case study tracking |
 | `1d78a90` | 2026-12-06 | Playtesting UX cleanup (remove header mode pills & route termination options) + landing-only Light/Dark Mode toggle & studio 3D showcase lighting |
+| `4a46454` | 2026-12-06 | Global `ThemeContext` Light/Dark UI parity across Driver Onboarding, cab HUD pills, Route Tracker, Shift Complete modal, and 3D tooltips while preserving realistic 3D tunnel/daylight world lighting |
