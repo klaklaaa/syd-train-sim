@@ -802,13 +802,20 @@ button {
   pointer-events: none;
 }
 
-/* ================= DRIVER'S BRIEFING ONBOARDING MODAL ================= */
+.cab-3d-callout[data-theme='light'] {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #0284c7;
+  color: #0f172a;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2);
+}
+
+/* ================= DRIVER'S BRIEFING & SUMMARY MODALS (THEME-AWARE) ================= */
 
 .onboarding-backdrop {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(4, 7, 14, 0.76);
+  background: rgba(4, 7, 14, 0.72);
   backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
@@ -819,7 +826,7 @@ button {
 .onboarding-card {
   width: 100%;
   max-width: 780px;
-  background: #111827;
+  background: #131c31;
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 16px;
   padding: 24px 26px;
@@ -827,6 +834,11 @@ button {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  color: var(--text-primary);
+}
+
+.summary-card {
+  max-width: 560px;
 }
 
 .onboarding-header {
@@ -926,6 +938,157 @@ button {
 .onboarding-tip {
   font-size: 0.78rem;
   color: var(--text-secondary);
+}
+
+/* ================= GLOBAL LIGHT MODE OVERRIDES FOR CAB UI & MODALS ================= */
+
+.cab-fullscreen[data-theme='light'] .diegetic-pill {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+.cab-fullscreen[data-theme='light'] .pill-icon-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .pill-icon-btn:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.cab-fullscreen[data-theme='light'] .pill-icon-btn.accent {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+.cab-fullscreen[data-theme='light'] .pill-route-meta strong {
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .pill-route-meta span {
+  color: #475569;
+}
+
+.cab-fullscreen[data-theme='light'] .pill-score {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.cab-fullscreen[data-theme='light'] .cab-diegetic-toast {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #cbd5e1;
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+}
+
+.cab-fullscreen[data-theme='light'] .cab-diegetic-toast.warning {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.cab-fullscreen[data-theme='light'] .cab-diegetic-toast.success {
+  background: #f0fdf4;
+  border-color: #22c55e;
+  color: #166534;
+}
+
+.cab-fullscreen[data-theme='light'] .cab-key-hint {
+  background: rgba(255, 255, 255, 0.88);
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-backdrop {
+  background: rgba(15, 23, 42, 0.48);
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-header,
+.cab-fullscreen[data-theme='light'] .onboarding-footer {
+  border-color: #e2e8f0;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-kicker {
+  color: #c2410c;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-title,
+.cab-fullscreen[data-theme='light'] .onboarding-step h3 {
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-sub,
+.cab-fullscreen[data-theme='light'] .onboarding-step p,
+.cab-fullscreen[data-theme='light'] .onboarding-tip {
+  color: #475569;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-step {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-skip-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+.cab-fullscreen[data-theme='light'] .onboarding-skip-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-drawer-overlay {
+  border-color: #cbd5e1;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.2);
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-sidebar {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-header {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-stop {
+  color: #0f172a;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-stop:hover {
+  background: #f1f5f9;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-stop.current {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-stop-meta,
+.cab-fullscreen[data-theme='light'] .tracker-progress-meta {
+  color: #475569;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-sidebar .platform-pill.left {
+  color: #0284c7;
+}
+
+.cab-fullscreen[data-theme='light'] .tracker-sidebar .platform-pill.right {
+  color: #b45309;
 }
 
 @media (max-width: 720px) {

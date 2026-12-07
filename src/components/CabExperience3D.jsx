@@ -44,6 +44,7 @@ export default function CabExperience3D({
   vigilanceCountdown,
   interlockBlocked,
   showLabels,
+  theme,
   onNotchChange,
   onDoorPress,
   onVigilancePress,
@@ -84,6 +85,7 @@ export default function CabExperience3D({
           vigilanceCountdown={vigilanceCountdown}
           interlockBlocked={interlockBlocked}
           showLabels={showLabels}
+          theme={theme}
           onNotchChange={onNotchChange}
           onDoorPress={onDoorPress}
           onVigilancePress={onVigilancePress}

@@ -9,10 +9,14 @@ import {
   X,
   HelpCircle,
   Tag,
+  Sun,
+  Moon,
+  RotateCcw,
 } from 'lucide-react';
 import CabExperience3D from './CabExperience3D';
 import RouteTracker from './RouteTracker';
 import DriverOnboarding from './DriverOnboarding';
+import { useTheme } from '../context/ThemeContext';
 import { trainAudio } from '../audio/trainAudio';
 import { ENVIRONMENT_META } from '../utils/routeHelpers';
 
@@ -21,6 +25,7 @@ const VIGILANCE_INTERVAL_SEC = 30.0;
 const VIGILANCE_GRACE_SEC = 5.0;
 
 export default function CabSimulator({ shift, onExitShift }) {
+  const { theme, toggleTheme } = useTheme();
   const { line, train, stops, destination, totalDistanceKm } = shift;
   const isChopper = train.id === 'tangara_t_set';
   const isLightRail = line.mode === 'light_rail';
@@ -51,6 +56,7 @@ export default function CabSimulator({ shift, onExitShift }) {
 
   // UI overlays & audio state
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [shiftComplete, setShiftComplete] = useState(false);
   const [showLabels, setShowLabels] = useState(false);
   const [muted, setMuted] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
@@ -209,6 +215,7 @@ export default function CabSimulator({ shift, onExitShift }) {
             'success'
           );
         } else {
+          setShiftComplete(true);
           showToast(
             `GUARD TWO-BELL! Shift complete at ${stop.stationName}. Final Score: ${score} pts`,
             'success'
@@ -534,7 +541,7 @@ export default function CabSimulator({ shift, onExitShift }) {
   };
 
   return (
-    <div className="cab-fullscreen">
+    <div className="cab-fullscreen" data-theme={theme}>
       {/* Full-viewport 3D Roblox-Style Cab & Track World */}
       <CabExperience3D
         line={line}
@@ -553,6 +560,7 @@ export default function CabSimulator({ shift, onExitShift }) {
         vigilanceCountdown={vigilanceCountdown}
         interlockBlocked={interlockBlocked}
         showLabels={showLabels}
+        theme={theme}
         onNotchChange={handleNotchChange}
         onDoorPress={handleDoorPress}
         onVigilancePress={handleVigilancePress}
@@ -651,6 +659,17 @@ export default function CabSimulator({ shift, onExitShift }) {
         </button>
 
         <button
+          id="cab-theme-toggle-btn"
+          type="button"
+          className="pill-icon-btn"
+          onClick={toggleTheme}
+          title={`Switch UI to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+          aria-label={`Switch UI to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+        >
+          {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+        </button>
+
+        <button
           id="toggle-audio-btn"
           type="button"
           className="pill-icon-btn"
@@ -701,6 +720,48 @@ export default function CabSimulator({ shift, onExitShift }) {
             setShowOnboarding(false);
           }}
         />
+      )}
+
+      {/* Shift Complete Summary Modal */}
+      {shiftComplete && (
+        <div className="onboarding-backdrop" id="shift-complete-modal" role="dialog" aria-modal="true">
+          <div className="onboarding-card summary-card">
+            <div className="onboarding-header">
+              <div>
+                <span className="onboarding-kicker">SHIFT COMPLETE · {line.code}</span>
+                <h2 className="onboarding-title">Arrived at {destination}</h2>
+                <p className="onboarding-sub">
+                  {train.name} · {stops.length} stops · {totalDistanceKm.toFixed(1)} km completed
+                </p>
+              </div>
+              <div className="pill-score" style={{ fontSize: '1rem', padding: '8px 14px' }}>
+                <Award size={18} />
+                <span>{score} pts</span>
+              </div>
+            </div>
+            <div className="onboarding-footer">
+              <button
+                type="button"
+                className="onboarding-skip-btn"
+                onClick={() => {
+                  setShiftComplete(false);
+                  handleJumpToStop(0);
+                }}
+              >
+                <RotateCcw size={15} />
+                Drive Shift Again
+              </button>
+              <button
+                type="button"
+                className="start-shift-btn"
+                onClick={onExitShift}
+              >
+                <ArrowLeft size={16} />
+                Return to Shifts
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
+import { ThemeProvider } from './context/ThemeContext';
 import ShiftSelect from './components/ShiftSelect';
 import CabSimulator from './components/CabSimulator';
 
 export default function App() {
   const [activeShift, setActiveShift] = useState(null);
 
-  if (activeShift) {
-    return (
-      <CabSimulator
-        shift={activeShift}
-        onExitShift={() => setActiveShift(null)}
-      />
-    );
-  }
-
-  return <ShiftSelect onStartShift={(shift) => setActiveShift(shift)} />;
+  return (
+    <ThemeProvider>
+      {activeShift ? (
+        <CabSimulator
+          shift={activeShift}
+          onExitShift={() => setActiveShift(null)}
+        />
+      ) : (
+        <ShiftSelect onStartShift={(shift) => setActiveShift(shift)} />
+      )}
+    </ThemeProvider>
+  );
 }

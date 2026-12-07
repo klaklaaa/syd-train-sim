@@ -117,6 +117,7 @@ export default function CabInterior3D({
   vigilanceCountdown,
   interlockBlocked,
   showLabels,
+  theme = 'light',
   onNotchChange,
   onDoorPress,
   onVigilancePress,
@@ -769,7 +770,7 @@ export default function CabInterior3D({
         </mesh>
         {(showLabels || hoveredControl === 'guardBell') && (
           <Html position={[0, 0.22, 0.06]} center distanceFactor={3.5}>
-            <div className="cab-3d-callout">B: Guard Bell</div>
+            <div className="cab-3d-callout" data-theme={theme}>B: Guard Bell</div>
           </Html>
         )}
       </group>
@@ -815,7 +816,7 @@ export default function CabInterior3D({
         </mesh>
         {(showLabels || hoveredControl === 'horn') && (
           <Html position={[0.06, 0.34, 0]} center distanceFactor={3.5}>
-            <div className="cab-3d-callout">H: Horn</div>
+            <div className="cab-3d-callout" data-theme={theme}>H: Horn</div>
           </Html>
         )}
       </group>
@@ -823,17 +824,17 @@ export default function CabInterior3D({
       {/* Floating 3D Callout Tags for Master Controller, Doors & Vigilance */}
       {(showLabels || hoveredControl === 'master' || hoveredControl === 'notchUp' || hoveredControl === 'notchDown') && (
         <Html position={[-0.78, 0.85, 0.2]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout">W/S: Throttle / Brake</div>
+          <div className="cab-3d-callout" data-theme={theme}>W/S: Throttle / Brake</div>
         </Html>
       )}
       {(showLabels || hoveredControl === 'doorLeft' || hoveredControl === 'doorRight') && (
         <Html position={[0.1, 0.62, 0.28]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout">L/R: Platform Doors</div>
+          <div className="cab-3d-callout" data-theme={theme}>L/R: Platform Doors</div>
         </Html>
       )}
       {(showLabels || hoveredControl === 'vigilance') && (
         <Html position={[0.68, 0.64, 0.28]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout">Space: Vigilance</div>
+          <div className="cab-3d-callout" data-theme={theme}>Space: Vigilance</div>
         </Html>
       )}
     </group>

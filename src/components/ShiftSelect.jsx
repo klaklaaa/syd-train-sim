@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Play, TrainFront, Gauge, Layers, Sparkles, Sun, Moon } from 'lucide-react';
 import TrainShowcase3D from './TrainShowcase3D';
+import { useTheme } from '../context/ThemeContext';
 import sydneyRailData, {
   ENVIRONMENT_META,
   getLineStops,
@@ -8,33 +9,13 @@ import sydneyRailData, {
   getRollingStock,
 } from '../utils/routeHelpers';
 
-const THEME_STORAGE_KEY = 'syd-rail-shift-theme';
-
-function getInitialTheme() {
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
-  } catch {
-    // Ignore storage errors
-  }
-  return 'light';
-}
-
 export default function ShiftSelect({ onStartShift }) {
+  const { theme, toggleTheme } = useTheme();
   const [selectedLineId, setSelectedLineId] = useState(sydneyRailData.lines[0].id);
   const [selectedTrainId, setSelectedTrainId] = useState(
     sydneyRailData.lines[0].assignedTrainId
   );
   const [enteringCab, setEnteringCab] = useState(false);
-  const [theme, setTheme] = useState(getInitialTheme);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage errors
-    }
-  }, [theme]);
 
   const selectedLine = useMemo(
     () =>
@@ -79,10 +60,6 @@ export default function ShiftSelect({ onStartShift }) {
         totalDistanceKm,
       });
     }, 620);
-  };
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   return (
