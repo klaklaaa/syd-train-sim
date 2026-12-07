@@ -123,6 +123,11 @@ export default function ShiftSelect({ onStartShift }) {
                             <Sparkles size={11} /> Hero Shift
                           </span>
                         )}
+                        {line.mode === 'metro' && (
+                          <span className="metro-goa4-badge">
+                            GoA4 Driverless · OCC Supervision
+                          </span>
+                        )}
                       </div>
                       <div className="shift-card-endpoints">
                         {line.origin} → {line.destination}
@@ -172,7 +177,11 @@ export default function ShiftSelect({ onStartShift }) {
               disabled={enteringCab}
             >
               <Play size={17} fill="currentColor" />
-              {enteringCab ? 'Entering Cab...' : 'Enter 3D Cab'}
+              {enteringCab
+                ? 'Connecting...'
+                : selectedLine.mode === 'metro'
+                ? 'Launch OCC Mode'
+                : 'Enter 3D Cab'}
             </button>
           </div>
 

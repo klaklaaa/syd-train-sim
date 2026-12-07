@@ -411,7 +411,11 @@ export default function TrainShowcase3D({ train, line, enteringCab, theme = 'lig
         />
       </Canvas>
       <div className="showcase-overlay-badge">
-        <span>3D TURNTABLE · DRAG TO ORBIT</span>
+        <span>
+          {train?.id === 'alstom_metropolis'
+            ? 'GoA4 DRIVERLESS · PANORAMIC FRONT OBSERVATION WINDOW'
+            : '3D TURNTABLE · DRAG TO ORBIT'}
+        </span>
         <strong>{train?.name}</strong>
       </div>
     </div>

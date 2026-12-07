@@ -7,7 +7,7 @@ import {
   Play,
   X,
   Cpu,
-  ShieldCheck,
+  Wrench,
 } from 'lucide-react';
 
 export default function DriverOnboarding({
@@ -20,28 +20,28 @@ export default function DriverOnboarding({
   const steps = isMetro
     ? [
         {
-          icon: <DoorOpen size={20} />,
-          accent: '#168388',
-          title: '1. Synchronized Train + Platform Screen Doors',
-          body: 'At each Sydney Metro station, press L or R to open both the train doors and glass Platform Screen Doors (PSDs) in sync. After the 3-second boarding timer, close doors to lock PSDs and receive CBTC Clear.',
-        },
-        {
           icon: <Cpu size={20} />,
-          accent: '#0ea5e9',
-          title: '2. ATO Auto-Drive & Manual Override',
-          body: 'Press ATO GO (click the 3D teal dispatch button or press G) to let GoA4 ATO smoothly accelerate and precision-brake into the next station. Toggle Manual Override (M) anytime for full manual throttle/brake (W/S).',
+          accent: '#168388',
+          title: '1. 100% Autonomous GoA4 Operation (No Driver Cab)',
+          body: 'Sydney Metro M1 trains are fully driverless. Enjoy the unobstructed panoramic front passenger window while GoA4 CBTC automatically accelerates, cruises, brakes, and operates Platform Screen Doors.',
         },
         {
-          icon: <ShieldCheck size={20} />,
-          accent: '#22c55e',
-          title: '3. Panoramic Front View & CBTC Speed Profile',
-          body: 'Enjoy the signature unobstructed front observation window of the Alstom Metropolis. The CBTC glass DDU shows live distance to the 6-Car Metro stop, speed limit (up to 100 km/h), and PSD lock status.',
+          icon: <DoorOpen size={20} />,
+          accent: '#ef4444',
+          title: '2. PSD Obstruction / Sync Fault Response',
+          body: 'Your role is OCC Remote Supervision. If a Platform Screen Door fails to lock (PSD OBSTRUCTION DETECTED), click "Flag & Cycle Doors" on the OCC console to clear the sensor and restore departure.',
         },
         {
-          icon: <TrafficCone size={20} />,
+          icon: <Gauge size={20} />,
           accent: '#f59e0b',
-          title: '4. Skytrain Viaduct to Sydney Harbour Tunnels',
-          body: 'Experience transitions from the elevated North West Skytrain viaduct (Tallawong–Bella Vista) into deep-bore tunnels under Epping, Sydney Harbour, and Central before surfacing at Sydenham.',
+          title: '3. Trackside Speed Restriction Zones',
+          body: 'When OCC flags trackwork or trackside intrusion (CBTC SPEED ADVISORY), engage "Restricted Speed Mode (40 km/h)" through the hazard zone, then restore nominal ATO speed once clear.',
+        },
+        {
+          icon: <Wrench size={20} />,
+          accent: '#0ea5e9',
+          title: '4. Concealed Emergency Manual Override Docking',
+          body: 'If a CBTC Berth Alignment Drift occurs approaching a station, the concealed emergency panel flips open so you can take low-speed manual crawl control (<15 km/h) to align with PSDs, then hand back to ATO.',
         },
       ]
     : [
@@ -77,17 +77,22 @@ export default function DriverOnboarding({
       id="driver-onboarding-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Driver Briefing"
+      aria-label={isMetro ? 'Sydney Metro OCC Controller Briefing' : 'Driver Briefing'}
     >
       <div className="onboarding-card">
         <div className="onboarding-header">
           <div>
             <span className="onboarding-kicker">
-              {isMetro ? 'SYDNEY METRO GoA4 BRIEFING' : 'DRIVER’S BRIEFING'} · {lineCode}
+              {isMetro ? 'SYDNEY METRO OCC CONTROLLER BRIEFING' : 'DRIVER’S BRIEFING'} · {lineCode}
             </span>
-            <h2 className="onboarding-title">Operating the {trainName}</h2>
+            <h2 className="onboarding-title">
+              {isMetro ? `Remote Supervision: ${trainName}` : `Operating the ${trainName}`}
+            </h2>
             <p className="onboarding-sub">
-              {lineName} — {isMetro ? 'CBTC Automated Rapid Transit & Manual Override' : 'Standard Transport for NSW Cab Procedures'}
+              {lineName} —{' '}
+              {isMetro
+                ? 'GoA4 Driverless Automation • OCC Fault & Override Procedures'
+                : 'Standard Transport for NSW Cab Procedures'}
             </p>
           </div>
           <button
@@ -118,7 +123,9 @@ export default function DriverOnboarding({
 
         <div className="onboarding-footer">
           <span className="onboarding-tip">
-            Tip: Toggle <strong>Labels</strong> or <strong>? Help</strong> anytime in the top-right cab bar.
+            {isMetro
+              ? 'Tip: Use "Simulate OCC Fault" on the OCC console anytime to practice PSD, Speed Zone, and Manual Dock overrides.'
+              : 'Tip: Toggle Labels or ? Help anytime in the top-right cab bar.'}
           </span>
           <button
             id="start-shift-briefing-btn"
@@ -127,7 +134,7 @@ export default function DriverOnboarding({
             onClick={onClose}
           >
             <Play size={16} fill="currentColor" />
-            Start Shift
+            {isMetro ? 'Begin OCC Supervision' : 'Start Shift'}
           </button>
         </div>
       </div>
