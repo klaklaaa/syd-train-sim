@@ -210,7 +210,7 @@ function UrbosTramModel() {
   );
 }
 
-function ShowcaseScene({ trainId, lineColor, enteringCab }) {
+function ShowcaseScene({ trainId, lineColor, enteringCab, theme = 'light' }) {
   const turntableRef = useRef(null);
   const controlsRef = useRef(null);
 
@@ -239,14 +239,26 @@ function ShowcaseScene({ trainId, lineColor, enteringCab }) {
   });
 
   const isTram = trainId === 'caf_urbos_3';
+  const isLight = theme === 'light';
+  const studioBg = isLight ? '#e8eef5' : '#0d1526';
 
   return (
     <>
-      <color attach="background" args={['#0d1526']} />
-      <fog attach="fog" args={['#0d1526', 18, 42]} />
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[10, 16, 12]} intensity={1.7} color="#fff5e0" castShadow />
-      <pointLight position={[-8, 6, -6]} intensity={1.2} color="#38bdf8" />
+      <color attach="background" args={[studioBg]} />
+      <fog attach="fog" args={[studioBg, 19, 44]} />
+      <ambientLight intensity={isLight ? 1.25 : 0.72} />
+      <directionalLight
+        position={[10, 16, 12]}
+        intensity={isLight ? 2.15 : 1.7}
+        color={isLight ? '#ffffff' : '#fff5e0'}
+        castShadow
+      />
+      <directionalLight
+        position={[-10, 8, -8]}
+        intensity={isLight ? 0.9 : 0.35}
+        color={isLight ? '#dbeafe' : '#38bdf8'}
+      />
+      {!isLight && <pointLight position={[-8, 6, -6]} intensity={1.2} color="#38bdf8" />}
 
       <OrbitControls
         ref={controlsRef}
@@ -261,7 +273,7 @@ function ShowcaseScene({ trainId, lineColor, enteringCab }) {
         {/* Ballast & Track Section */}
         <mesh position={[0, -0.18, 0]} receiveShadow>
           <boxGeometry args={[5.2, 0.36, 18]} />
-          <meshStandardMaterial color="#334155" roughness={0.95} />
+          <meshStandardMaterial color={isLight ? '#94a3b8' : '#334155'} roughness={0.92} />
         </mesh>
         <mesh position={[-0.72, 0.06, 0]}>
           <boxGeometry args={[0.1, 0.14, 18]} />
@@ -274,7 +286,7 @@ function ShowcaseScene({ trainId, lineColor, enteringCab }) {
         {Array.from({ length: 11 }, (_, i) => (
           <mesh key={i} position={[0, 0.02, -7.5 + i * 1.5]}>
             <boxGeometry args={[2.5, 0.08, 0.28]} />
-            <meshStandardMaterial color="#64748b" roughness={0.9} />
+            <meshStandardMaterial color={isLight ? '#64748b' : '#475569'} roughness={0.9} />
           </mesh>
         ))}
 
@@ -297,7 +309,7 @@ function ShowcaseScene({ trainId, lineColor, enteringCab }) {
         ))}
         <mesh position={[0, 5.15, 0]}>
           <boxGeometry args={[0.04, 0.04, 18]} />
-          <meshBasicMaterial color="#94a3b8" />
+          <meshBasicMaterial color={isLight ? '#475569' : '#94a3b8'} />
         </mesh>
 
         {/* Active Train Model */}
@@ -311,14 +323,15 @@ function ShowcaseScene({ trainId, lineColor, enteringCab }) {
   );
 }
 
-export default function TrainShowcase3D({ train, line, enteringCab }) {
+export default function TrainShowcase3D({ train, line, enteringCab, theme = 'light' }) {
   return (
-    <div className="showcase-3d-frame" id="train-showcase-3d">
+    <div className="showcase-3d-frame" id="train-showcase-3d" data-theme={theme}>
       <Canvas shadows dpr={[1, 2]} camera={{ position: [9.2, 4.2, 10.6], fov: 40 }}>
         <ShowcaseScene
           trainId={train?.id || 'tangara_t_set'}
           lineColor={line?.badgeColor}
           enteringCab={enteringCab}
+          theme={theme}
         />
       </Canvas>
       <div className="showcase-overlay-badge">

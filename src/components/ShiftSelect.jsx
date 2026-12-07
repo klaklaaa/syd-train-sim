@@ -1,21 +1,40 @@
-import React, { useMemo, useState } from 'react';
-import { Play, TrainFront, Compass, Gauge, Layers, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Play, TrainFront, Gauge, Layers, Sparkles, Sun, Moon } from 'lucide-react';
 import TrainShowcase3D from './TrainShowcase3D';
 import sydneyRailData, {
   ENVIRONMENT_META,
-  getLineDestination,
   getLineStops,
   getLineTotalDistanceKm,
   getRollingStock,
 } from '../utils/routeHelpers';
 
+const THEME_STORAGE_KEY = 'syd-rail-shift-theme';
+
+function getInitialTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return 'light';
+}
+
 export default function ShiftSelect({ onStartShift }) {
   const [selectedLineId, setSelectedLineId] = useState(sydneyRailData.lines[0].id);
-  const [selectedExtensionId, setSelectedExtensionId] = useState(null);
   const [selectedTrainId, setSelectedTrainId] = useState(
     sydneyRailData.lines[0].assignedTrainId
   );
   const [enteringCab, setEnteringCab] = useState(false);
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const selectedLine = useMemo(
     () =>
@@ -27,14 +46,10 @@ export default function ShiftSelect({ onStartShift }) {
   const handleSelectLine = (line) => {
     if (enteringCab) return;
     setSelectedLineId(line.id);
-    setSelectedExtensionId(null);
     setSelectedTrainId(line.assignedTrainId);
   };
 
-  const activeStops = useMemo(
-    () => getLineStops(selectedLine, selectedExtensionId),
-    [selectedLine, selectedExtensionId]
-  );
+  const activeStops = useMemo(() => getLineStops(selectedLine, null), [selectedLine]);
 
   const activeTrain = useMemo(
     () =>
@@ -43,17 +58,13 @@ export default function ShiftSelect({ onStartShift }) {
     [selectedTrainId, selectedLine]
   );
 
-  const destination = getLineDestination(selectedLine, selectedExtensionId);
-  const totalDistanceKm = getLineTotalDistanceKm(selectedLine, selectedExtensionId);
+  const destination = selectedLine.destination;
+  const totalDistanceKm = getLineTotalDistanceKm(selectedLine, null);
 
   const availableTrainIds = [
     selectedLine.assignedTrainId,
     ...(selectedLine.alternateTrainIds || []),
   ];
-
-  const extensionOptions = selectedLine.optionalExtensions
-    ? Object.values(selectedLine.optionalExtensions)
-    : [];
 
   const handleLaunchCab = () => {
     if (enteringCab) return;
@@ -62,7 +73,7 @@ export default function ShiftSelect({ onStartShift }) {
       onStartShift({
         line: selectedLine,
         train: activeTrain,
-        extensionId: selectedExtensionId,
+        extensionId: null,
         stops: activeStops,
         destination,
         totalDistanceKm,
@@ -70,8 +81,15 @@ export default function ShiftSelect({ onStartShift }) {
     }, 620);
   };
 
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   return (
-    <div className={`shift-page ${enteringCab ? 'entering-cab' : ''}`}>
+    <div
+      className={`shift-page ${enteringCab ? 'entering-cab' : ''}`}
+      data-theme={theme}
+    >
       <header className="shift-header">
         <div className="shift-header-inner">
           <div className="brand-block">
@@ -84,13 +102,16 @@ export default function ShiftSelect({ onStartShift }) {
             </div>
           </div>
 
-          {/* Official Sydney Transport Network Mode Accents */}
-          <div className="network-palette-strip">
-            <span className="mode-chip trains">T Sydney Trains</span>
-            <span className="mode-chip lightrail">L Light Rail</span>
-            <span className="mode-chip metro">M Metro</span>
-            <span className="mode-chip trainlink">NSW TrainLink</span>
-          </div>
+          <button
+            id="theme-toggle-btn"
+            type="button"
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+          >
+            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+            <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+          </button>
         </div>
       </header>
 
@@ -143,7 +164,7 @@ export default function ShiftSelect({ onStartShift }) {
           </div>
         </section>
 
-        {/* Right Column: Detailed Shift Briefing, 3D Train Showcase & Station Preview */}
+        {/* Right Column: Route Overview, 3D Train Showcase, Consist Selector & Technical Specs */}
         <section className="shift-detail" aria-label="Selected Shift Briefing">
           <div className="detail-hero">
             <div className="detail-hero-left">
@@ -183,9 +204,10 @@ export default function ShiftSelect({ onStartShift }) {
             train={activeTrain}
             line={selectedLine}
             enteringCab={enteringCab}
+            theme={theme}
           />
 
-          {/* Consist & Optional Extension Controls */}
+          {/* Consist Selector */}
           <div className="config-row">
             <div className="config-group">
               <div className="config-label">
@@ -210,36 +232,6 @@ export default function ShiftSelect({ onStartShift }) {
                 })}
               </div>
             </div>
-
-            {extensionOptions.length > 0 && (
-              <div className="config-group">
-                <div className="config-label">
-                  <Compass size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
-                  Route Termination Option
-                </div>
-                <div className="pill-selector">
-                  <button
-                    id="ext-btn-base"
-                    type="button"
-                    className={`pill-btn ${selectedExtensionId === null ? 'selected' : ''}`}
-                    onClick={() => setSelectedExtensionId(null)}
-                  >
-                    Standard ({selectedLine.destination})
-                  </button>
-                  {extensionOptions.map((ext) => (
-                    <button
-                      key={ext.id}
-                      id={`ext-btn-${ext.id}`}
-                      type="button"
-                      className={`pill-btn ${selectedExtensionId === ext.id ? 'selected' : ''}`}
-                      onClick={() => setSelectedExtensionId(ext.id)}
-                    >
-                      {ext.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Rolling Stock Specs Grid */}

@@ -38,31 +38,69 @@ button {
   cursor: pointer;
 }
 
-/* ================= SHIFT SELECT SCREEN ================= */
+/* ================= SHIFT SELECT SCREEN (LANDING-ONLY THEME) ================= */
 
 .shift-page {
+  --shift-bg: #0b1120;
+  --shift-header-bg: rgba(11, 17, 32, 0.88);
+  --shift-card-bg: #131c31;
+  --shift-card-hover: #19243e;
+  --shift-subpanel-bg: #0d1526;
+  --shift-table-head: #131b2c;
+  --shift-border: rgba(148, 163, 184, 0.18);
+  --shift-border-strong: rgba(148, 163, 184, 0.36);
+  --shift-active-border: rgba(248, 250, 252, 0.55);
+  --shift-text: #f8fafc;
+  --shift-text-secondary: #94a3b8;
+  --shift-text-muted: #64748b;
+  --shift-pill-bg: #131c31;
+  --shift-pill-selected-bg: #f8fafc;
+  --shift-pill-selected-text: #0b1120;
+  --shift-notes-bg: rgba(148, 163, 184, 0.08);
+  --shift-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shift-hero-bg: rgba(249, 115, 22, 0.2);
+  --shift-hero-text: #fdba74;
+
   min-height: 100vh;
   position: relative;
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  background: var(--shift-bg);
+  color: var(--shift-text);
+  transition: background-color 0.22s ease, color 0.22s ease;
 }
 
-.shift-3d-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  opacity: 0.48;
-  pointer-events: none;
+.shift-page[data-theme='light'] {
+  --shift-bg: #f4f6f9;
+  --shift-header-bg: rgba(255, 255, 255, 0.92);
+  --shift-card-bg: #ffffff;
+  --shift-card-hover: #f8fafc;
+  --shift-subpanel-bg: #f8fafc;
+  --shift-table-head: #f1f5f9;
+  --shift-border: #e2e8f0;
+  --shift-border-strong: #cbd5e1;
+  --shift-active-border: #0f172a;
+  --shift-text: #0f172a;
+  --shift-text-secondary: #475569;
+  --shift-text-muted: #64748b;
+  --shift-pill-bg: #ffffff;
+  --shift-pill-selected-bg: #0f172a;
+  --shift-pill-selected-text: #ffffff;
+  --shift-notes-bg: #fffbeb;
+  --shift-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+  --shift-hero-bg: #ffedd5;
+  --shift-hero-text: #c2410c;
 }
 
 .shift-header {
-  border-bottom: 1px solid var(--border-subtle);
-  background: rgba(11, 15, 23, 0.82);
+  border-bottom: 1px solid var(--shift-border);
+  background: var(--shift-header-bg);
   backdrop-filter: blur(14px);
   position: sticky;
   top: 0;
   z-index: 20;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .shift-header-inner {
@@ -100,45 +138,33 @@ button {
   font-size: 1.22rem;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--text-primary);
+  color: var(--shift-text);
 }
 
 .brand-subtitle {
   font-size: 0.8rem;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   margin-top: 2px;
 }
 
-.network-palette-strip {
-  display: flex;
+.theme-toggle-btn {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-}
-
-.mode-chip {
-  font-size: 0.72rem;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--shift-border-strong);
+  background: var(--shift-card-bg);
+  color: var(--shift-text);
+  font-size: 0.8rem;
   font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 7px;
-  color: #ffffff;
-  letter-spacing: 0.01em;
+  box-shadow: var(--shift-shadow);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
 }
 
-.mode-chip.trains {
-  background: #f97316;
-}
-
-.mode-chip.lightrail {
-  background: #be1622;
-}
-
-.mode-chip.metro {
-  background: #009b77;
-}
-
-.mode-chip.trainlink {
-  background: #6b21a8;
+.theme-toggle-btn:hover {
+  background: var(--shift-card-hover);
+  transform: translateY(-1px);
 }
 
 .shift-main {
@@ -159,7 +185,7 @@ button {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   margin-bottom: 12px;
 }
 
@@ -172,28 +198,27 @@ button {
 .shift-card {
   width: 100%;
   text-align: left;
-  background: rgba(17, 24, 39, 0.84);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-subtle);
+  background: var(--shift-card-bg);
+  border: 1px solid var(--shift-border);
   border-radius: 12px;
   padding: 15px 17px;
-  color: var(--text-primary);
-  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  color: var(--shift-text);
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .shift-card:hover {
-  background: rgba(23, 32, 51, 0.92);
-  border-color: var(--border-strong);
+  background: var(--shift-card-hover);
+  border-color: var(--shift-border-strong);
   transform: translateY(-1px);
 }
 
 .shift-card.active {
-  background: rgba(23, 32, 51, 0.94);
-  border-color: rgba(248, 250, 252, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  background: var(--shift-card-bg);
+  border-color: var(--shift-active-border);
+  box-shadow: var(--shift-shadow);
 }
 
 .shift-card-top {
@@ -211,8 +236,8 @@ button {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(249, 115, 22, 0.2);
-  color: #fdba74;
+  background: var(--shift-hero-bg);
+  color: var(--shift-hero-text);
   vertical-align: 1px;
 }
 
@@ -234,12 +259,12 @@ button {
 .shift-card-title {
   font-size: 0.96rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--shift-text);
 }
 
 .shift-card-endpoints {
   font-size: 0.8rem;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   margin-top: 2px;
 }
 
@@ -248,14 +273,14 @@ button {
   align-items: center;
   justify-content: space-between;
   font-size: 0.76rem;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   padding-top: 8px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--shift-border);
 }
 
 .shift-card-train {
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--shift-text);
 }
 
 .shift-card-metrics {
@@ -265,14 +290,15 @@ button {
 
 /* Detail panel */
 .shift-detail {
-  background: rgba(17, 24, 39, 0.86);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
+  background: var(--shift-card-bg);
+  border: 1px solid var(--shift-border);
   border-radius: 14px;
   padding: 22px 24px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  box-shadow: var(--shift-shadow);
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 
 .detail-hero {
@@ -281,7 +307,7 @@ button {
   justify-content: space-between;
   gap: 20px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--shift-border);
 }
 
 .detail-hero-left {
@@ -294,11 +320,12 @@ button {
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.025em;
+  color: var(--shift-text);
 }
 
 .detail-route-sub {
   font-size: 0.86rem;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   margin-top: 4px;
   max-width: 560px;
   line-height: 1.45;
@@ -334,8 +361,8 @@ button {
 .config-group {
   flex: 1;
   min-width: 240px;
-  background: rgba(13, 19, 32, 0.85);
-  border: 1px solid var(--border-subtle);
+  background: var(--shift-subpanel-bg);
+  border: 1px solid var(--shift-border);
   border-radius: 10px;
   padding: 13px 15px;
 }
@@ -345,7 +372,7 @@ button {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
   margin-bottom: 9px;
 }
 
@@ -356,9 +383,9 @@ button {
 }
 
 .pill-btn {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
+  background: var(--shift-pill-bg);
+  border: 1px solid var(--shift-border-strong);
+  color: var(--shift-text-secondary);
   padding: 7px 12px;
   border-radius: 7px;
   font-size: 0.8rem;
@@ -367,14 +394,14 @@ button {
 }
 
 .pill-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  color: var(--shift-text);
+  border-color: var(--shift-active-border);
 }
 
 .pill-btn.selected {
-  background: #f8fafc;
-  color: #0b0f17;
-  border-color: #f8fafc;
+  background: var(--shift-pill-selected-bg);
+  color: var(--shift-pill-selected-text);
+  border-color: var(--shift-pill-selected-bg);
 }
 
 .specs-grid {
@@ -384,8 +411,8 @@ button {
 }
 
 .spec-cell {
-  background: rgba(13, 19, 32, 0.85);
-  border: 1px solid var(--border-subtle);
+  background: var(--shift-subpanel-bg);
+  border: 1px solid var(--shift-border);
   border-radius: 9px;
   padding: 11px 13px;
 }
@@ -394,13 +421,13 @@ button {
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
+  color: var(--shift-text-muted);
 }
 
 .spec-value {
   font-size: 0.86rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--shift-text);
   margin-top: 4px;
 }
 
@@ -410,8 +437,8 @@ button {
 
 .train-notes-bar {
   font-size: 0.82rem;
-  color: var(--text-secondary);
-  background: rgba(148, 163, 184, 0.08);
+  color: var(--shift-text-secondary);
+  background: var(--shift-notes-bg);
   border-left: 3px solid var(--accent-amber);
   padding: 10px 14px;
   border-radius: 0 8px 8px 0;
@@ -420,10 +447,10 @@ button {
 
 /* Station preview table */
 .station-table-wrap {
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--shift-border);
   border-radius: 10px;
   overflow: hidden;
-  background: rgba(13, 19, 32, 0.9);
+  background: var(--shift-card-bg);
 }
 
 .station-table-header {
@@ -431,10 +458,11 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 11px 14px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--shift-border);
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
+  background: var(--shift-subpanel-bg);
 }
 
 .station-table-scroll {
@@ -451,20 +479,20 @@ button {
 .station-table th {
   position: sticky;
   top: 0;
-  background: #131b2c;
+  background: var(--shift-table-head);
   text-align: left;
   padding: 9px 12px;
   font-size: 0.69rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border-subtle);
+  color: var(--shift-text-muted);
+  border-bottom: 1px solid var(--shift-border);
 }
 
 .station-table td {
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-  color: var(--text-primary);
+  border-bottom: 1px solid var(--shift-border);
+  color: var(--shift-text);
 }
 
 .station-table tr:last-child td {
@@ -474,7 +502,7 @@ button {
 .mono-cell {
   font-family: var(--font-mono);
   font-size: 0.76rem;
-  color: var(--text-secondary);
+  color: var(--shift-text-secondary);
 }
 
 .env-tag {
@@ -495,8 +523,9 @@ button {
   font-weight: 600;
   padding: 2px 6px;
   border-radius: 4px;
-  background: rgba(248, 250, 252, 0.08);
-  color: var(--text-secondary);
+  background: var(--shift-subpanel-bg);
+  border: 1px solid var(--shift-border);
+  color: var(--shift-text-secondary);
 }
 
 .platform-pill {
@@ -513,12 +542,22 @@ button {
 }
 
 .platform-pill.left {
-  background: rgba(56, 189, 248, 0.16);
+  background: rgba(14, 165, 233, 0.16);
+  color: #0284c7;
+}
+
+.shift-page[data-theme='dark'] .platform-pill.left,
+.tracker-sidebar .platform-pill.left {
   color: #38bdf8;
 }
 
 .platform-pill.right {
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(245, 158, 11, 0.18);
+  color: #b45309;
+}
+
+.shift-page[data-theme='dark'] .platform-pill.right,
+.tracker-sidebar .platform-pill.right {
   color: #fbbf24;
 }
 
@@ -692,9 +731,14 @@ button {
   height: 235px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--shift-border-strong);
   background: #0d1526;
   box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+.showcase-3d-frame[data-theme='light'] {
+  background: #e8eef5;
+  box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.08);
 }
 
 .showcase-overlay-badge {
@@ -712,6 +756,11 @@ button {
   gap: 2px;
 }
 
+.showcase-3d-frame[data-theme='light'] .showcase-overlay-badge {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: #cbd5e1;
+}
+
 .showcase-overlay-badge span {
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -719,9 +768,17 @@ button {
   color: #7dd3fc;
 }
 
+.showcase-3d-frame[data-theme='light'] .showcase-overlay-badge span {
+  color: #0369a1;
+}
+
 .showcase-overlay-badge strong {
   font-size: 0.84rem;
-  color: var(--text-primary);
+  color: #f8fafc;
+}
+
+.showcase-3d-frame[data-theme='light'] .showcase-overlay-badge strong {
+  color: #0f172a;
 }
 
 .shift-page.entering-cab .shift-detail {
