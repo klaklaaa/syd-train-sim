@@ -11,6 +11,7 @@ This document is the living engineering and design changelog for **Sydney Rail S
 
 ## Recent Updates
 
+- **2026-12-06 (`f08c661`)** — Added the **M1 Metro North West & Bankstown Line** (Sydney Metro `#168388`) with all 21 real stations (**Tallawong → Sydenham**), the **Alstom Metropolis (6-Car Driverless Metro Set)** 3D showcase model with its signature panoramic front window, unobstructed panoramic front cab gameplay featuring **GoA4 ATO Auto-Drive (`ATO Go`)**, **Manual Override**, animated glass **Platform Screen Doors (PSDs)** synchronized with train doors (`PSD Locked · CBTC Clear`), and M1-specific `<DriverOnboarding />` procedures.
 - **2026-12-06 (`4a46454`)** — Lifted Light / Dark Mode into a global `ThemeContext` (`localStorage`-persisted) delivering cohesive Light and Dark UI parity across the Shift Select screen, `<DriverOnboarding />` briefing modal, in-cab HUD pills, Route Progress Tracker drawer, Shift Complete summary modal, and floating 3D cab callout tooltips (plus a mid-shift theme toggle in the cab HUD), while keeping outside-the-windshield 3D world lighting physically driven by `sydneyRailData.json` (dark sodium-lit tunnels vs. bright daylight surface/viaducts).
 - **2026-12-06 (`1d78a90`)** — Refined the **"Choose Your Shift Today"** landing screen based on user playtesting feedback: removed the 4 non-interactive header network pills and the `ROUTE TERMINATION OPTION` block, and added a landing-page-only **Light / Dark Mode** toggle (`localStorage`-persisted, defaulting to crisp daylight TfNSW Light Mode with bright studio lighting on the 3D train showcase turntable while keeping the 3D cab driving view untouched).
 - **2026-12-06 (`88ee590`)** — Fixed the 3-second passenger boarding countdown to use consistent `Date.now()` wall-clock timing (eliminating software-WebGL FPS drift) and added a post-door-close Guard Two-Bell cooldown so stray key repeats never overwrite the *"GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away"* confirmation.
@@ -50,6 +51,7 @@ This document is the living engineering and design changelog for **Sydney Rail S
 | **T8** | Central → Macarthur via Airport Link | **Waratah Series 2 (B Set)** | Millennium (M Set) | 25 | 10 km Airport Link underground tunnel (Central–Wolli Creek), surface East Hills & Main South, Georges River viaduct |
 | **L1** | Central Grand Concourse → Dulwich Hill | **CAF Urbos 3** (Articulated Light Rail) | — | 23 | Street-running Haymarket (`20 km/h`), dedicated goods corridor, Pyrmont & Glebe tunnels, Wentworth Park & Glebe brick viaducts |
 | **BMT** | Central → Parramatta → Penrith → Katoomba | **Mariyung (D Set)** | OSCAR (H Set) | 14 | `115 km/h` Main Western plains, Nepean River viaduct, Glenbrook tunnel, Blue Mountains ridge (`1,017 m ASL`) |
+| **M1** | Tallawong → Chatswood → Central → Sydenham | **Alstom Metropolis (6-Car Metro)** | — | 21 | North West Skytrain viaduct, twin bored tunnels, Sydney Harbour crossing, GoA4 ATO + glass Platform Screen Doors |
 
 ### Key Engineering & UX Iterations
 
@@ -57,6 +59,7 @@ This document is the living engineering and design changelog for **Sydney Rail S
 2. **3D Train Showcase Turntable (`TrainShowcase3D.jsx`):** Embedded live 3D rolling stock preview with drag-to-orbit controls and smooth cab-entry camera zoom transition.
 3. **Driver Onboarding & Callouts (`DriverOnboarding.jsx`):** Skippable 4-step cab briefing modal + `?` Help toggle + toggleable 3D control callout tags (`Labels`).
 4. **Guard Two-Bell State Machine & Heavy Rail Audio (`CabSimulator.jsx`, `trainAudio.js`):** Deterministic station boarding loop with wall-clock 3-second boarding timer, immediate *ding-ding* departure clearance, traction interlock, stepped GTO chopper harmonics, speed-scaled rail-joint rhythm, and pneumatic air brakes.
+5. **M1 Sydney Metro Panoramic ATO Cab & Glass PSDs (`CabInterior3D.jsx`, `TrackWorld3D.jsx`):** Unobstructed panoramic front windshield, GoA4 ATO Auto-Drive (`G`) + Manual Override (`M`), and animated translucent glass Platform Screen Doors synchronized with train doors (`PSD Locked · CBTC Clear`).
 
 ---
 
@@ -71,3 +74,4 @@ This document is the living engineering and design changelog for **Sydney Rail S
 | `fc30662` | 2026-12-06 | Create living `BUILD_LOG.md` changelog for case study tracking |
 | `1d78a90` | 2026-12-06 | Playtesting UX cleanup (remove header mode pills & route termination options) + landing-only Light/Dark Mode toggle & studio 3D showcase lighting |
 | `4a46454` | 2026-12-06 | Global `ThemeContext` Light/Dark UI parity across Driver Onboarding, cab HUD pills, Route Tracker, Shift Complete modal, and 3D tooltips while preserving realistic 3D tunnel/daylight world lighting |
+| `f08c661` | 2026-12-06 | Add M1 Sydney Metro (Tallawong–Sydenham, 21 stops), 3D Alstom Metropolis showcase, panoramic GoA4 ATO / Manual Override cab, and animated glass Platform Screen Doors |
