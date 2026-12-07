@@ -11,6 +11,7 @@ This document is the living engineering and design changelog for **Sydney Rail S
 
 ## Recent Updates
 
+- **2026-12-06 (`1d78a90`)** — Refined the **"Choose Your Shift Today"** landing screen based on user playtesting feedback: removed the 4 non-interactive header network pills and the `ROUTE TERMINATION OPTION` block, and added a landing-page-only **Light / Dark Mode** toggle (`localStorage`-persisted, defaulting to crisp daylight TfNSW Light Mode with bright studio lighting on the 3D train showcase turntable while keeping the 3D cab driving view untouched).
 - **2026-12-06 (`88ee590`)** — Fixed the 3-second passenger boarding countdown to use consistent `Date.now()` wall-clock timing (eliminating software-WebGL FPS drift) and added a post-door-close Guard Two-Bell cooldown so stray key repeats never overwrite the *"GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away"* confirmation.
 - **2026-12-06 (`af3482b`)** — Shipped Phase 2 refinements:
   - **Interactive 3D Train Showcase (`TrainShowcase3D.jsx`):** Added a drag-to-orbit Roblox-style 3D turntable right inside the Shift Select rolling stock panel with distinct 3D models for the Tangara (T Set), Waratah (B Set), Millennium (M Set), OSCAR (H Set), Mariyung (D Set), and articulated CAF Urbos 3 tram, plus a smooth camera zoom transition into the front windshield on *"Enter 3D Cab"*.
@@ -66,3 +67,5 @@ This document is the living engineering and design changelog for **Sydney Rail S
 | `9570826` | 2026-12-06 | GitHub Pages automated deployment workflow (`.github/workflows/deploy.yml`) and relative Vite base path |
 | `af3482b` | 2026-12-06 | Phase 2: Interactive 3D Train Showcase turntable, `<DriverOnboarding />` & 3D cab callouts, Guard Two-Bell state machine, and heavy/light rail Web Audio overhaul |
 | `88ee590` | 2026-12-06 | Fix wall-clock `Date.now()` boarding timer alignment and post-door-close Guard Bell cooldown |
+| `fc30662` | 2026-12-06 | Create living `BUILD_LOG.md` changelog for case study tracking |
+| `1d78a90` | 2026-12-06 | Playtesting UX cleanup (remove header mode pills & route termination options) + landing-only Light/Dark Mode toggle & studio 3D showcase lighting |
