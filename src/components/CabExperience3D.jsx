@@ -45,11 +45,16 @@ export default function CabExperience3D({
   interlockBlocked,
   showLabels,
   theme,
+  isMetro = false,
+  atoMode = false,
+  atoEngaged = false,
   onNotchChange,
   onDoorPress,
   onVigilancePress,
   onHornPress,
   onGuardBellClick,
+  onAtoGo,
+  onToggleManualOverride,
 }) {
   const isLightRail = line.mode === 'light_rail';
 
@@ -86,11 +91,16 @@ export default function CabExperience3D({
           interlockBlocked={interlockBlocked}
           showLabels={showLabels}
           theme={theme}
+          isMetro={isMetro}
+          atoMode={atoMode}
+          atoEngaged={atoEngaged}
           onNotchChange={onNotchChange}
           onDoorPress={onDoorPress}
           onVigilancePress={onVigilancePress}
           onHornPress={onHornPress}
           onGuardBellClick={onGuardBellClick}
+          onAtoGo={onAtoGo}
+          onToggleManualOverride={onToggleManualOverride}
         />
       </Canvas>
     </div>

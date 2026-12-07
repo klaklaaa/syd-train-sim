@@ -118,11 +118,16 @@ export default function CabInterior3D({
   interlockBlocked,
   showLabels,
   theme = 'light',
+  isMetro = false,
+  atoMode = false,
+  atoEngaged = false,
   onNotchChange,
   onDoorPress,
   onVigilancePress,
   onHornPress,
   onGuardBellClick,
+  onAtoGo,
+  onToggleManualOverride,
 }) {
   const leverPivotRef = useRef(null);
   const speedNeedleRef = useRef(null);
@@ -152,12 +157,46 @@ export default function CabInterior3D({
     () => createGaugeFaceTexture('BRAKE PIPE', 500, 100, 'kPa', 0),
     []
   );
-  const doorLeftPlate = useMemo(() => createLabelPlateTexture('DOOR L', '#0f172a', '#7dd3fc'), []);
-  const doorRightPlate = useMemo(() => createLabelPlateTexture('DOOR R', '#0f172a', '#fcd34d'), []);
-  const vigPlate = useMemo(() => createLabelPlateTexture('VIGILANCE', '#713f12', '#fef08a'), []);
+  const doorLeftPlate = useMemo(
+    () => createLabelPlateTexture(isMetro ? 'PSD L' : 'DOOR L', '#0f172a', '#7dd3fc'),
+    [isMetro]
+  );
+  const doorRightPlate = useMemo(
+    () => createLabelPlateTexture(isMetro ? 'PSD R' : 'DOOR R', '#0f172a', '#fcd34d'),
+    [isMetro]
+  );
+  const vigPlate = useMemo(
+    () =>
+      createLabelPlateTexture(
+        isMetro ? 'ATO GO' : 'VIGILANCE',
+        isMetro ? '#0f766e' : '#713f12',
+        isMetro ? '#ccfbf1' : '#fef08a'
+      ),
+    [isMetro]
+  );
   const hornPlate = useMemo(() => createLabelPlateTexture('HORN', '#1e293b', '#f8fafc'), []);
-  const bellPlate = useMemo(() => createLabelPlateTexture('GUARD BELL', '#1e293b', '#fbbf24'), []);
-  const ctrlPlate = useMemo(() => createLabelPlateTexture('MASTER CTRL', '#1e293b', '#e2e8f0'), []);
+  const bellPlate = useMemo(
+    () =>
+      createLabelPlateTexture(
+        isMetro ? 'CBTC / PSD' : 'GUARD BELL',
+        isMetro ? '#0f172a' : '#1e293b',
+        isMetro ? '#2dd4bf' : '#fbbf24'
+      ),
+    [isMetro]
+  );
+  const ctrlPlate = useMemo(
+    () =>
+      createLabelPlateTexture(
+        isMetro ? 'MANUAL CTRL' : 'MASTER CTRL',
+        '#1e293b',
+        '#e2e8f0'
+      ),
+    [isMetro]
+  );
+  const overridePlate = useMemo(
+    () => createLabelPlateTexture('OVERRIDE', '#1e293b', '#f8fafc'),
+    []
+  );
 
   // Dynamic 3D Cab DDU Screen canvas texture (StrictMode-safe)
   const [dduTexture, setDduTexture] = useState(null);
@@ -193,7 +232,11 @@ export default function CabInterior3D({
     ctx.font = 'bold 22px Inter, Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`${line.code}  ${train.shortCode} DDU`, 16, 24);
+    ctx.fillText(
+      isMetro ? `${line.code} CBTC GoA4 DDU` : `${line.code}  ${train.shortCode} DDU`,
+      16,
+      24
+    );
 
     const envMeta = ENVIRONMENT_META[nextStop?.environment] || ENVIRONMENT_META.surface_suburban;
     ctx.textAlign = 'right';
@@ -210,8 +253,8 @@ export default function CabInterior3D({
     ctx.font = 'bold 30px Inter, sans-serif';
     ctx.fillText(nextStop?.stationName || 'TERMINUS', 18, 106, 310);
 
-    // Distance to 8-Car Stop marker
-    ctx.fillStyle = '#38bdf8';
+    // Distance to stop marker
+    ctx.fillStyle = isMetro ? '#2dd4bf' : '#38bdf8';
     ctx.font = 'bold 24px JetBrains Mono, monospace';
     ctx.fillText(`STOP: ${formatDistance(distanceToNextMeters)}`, 18, 144);
 
@@ -219,7 +262,7 @@ export default function CabInterior3D({
     const isOverspeed = speedKmh > (nextStop?.maxSpeedKmh || 80) + 2;
     ctx.fillStyle = isOverspeed ? 'rgba(239,68,68,0.28)' : 'rgba(30,41,59,0.9)';
     ctx.fillRect(346, 62, 150, 96);
-    ctx.strokeStyle = isOverspeed ? '#ef4444' : '#334155';
+    ctx.strokeStyle = isOverspeed ? '#ef4444' : isMetro ? '#168388' : '#334155';
     ctx.lineWidth = 3;
     ctx.strokeRect(346, 62, 150, 96);
 
@@ -244,12 +287,18 @@ export default function CabInterior3D({
     ctx.font = 'bold 24px JetBrains Mono, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(
-      isLeft ? '◀  PLATFORM LEFT SIDE' : 'PLATFORM RIGHT SIDE  ▶',
+      isLeft
+        ? isMetro
+          ? '◀  PSD + DOORS LEFT'
+          : '◀  PLATFORM LEFT SIDE'
+        : isMetro
+        ? 'PSD + DOORS RIGHT  ▶'
+        : 'PLATFORM RIGHT SIDE  ▶',
       257,
       203
     );
 
-    // Bottom status bar: Notch + Boarding / Doors / Guard Bell
+    // Bottom status bar: Notch/ATO + Boarding / PSD / Guard Bell
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(18, 246, 478, 56);
     ctx.strokeStyle = '#334155';
@@ -257,31 +306,41 @@ export default function CabInterior3D({
     ctx.strokeRect(18, 246, 478, 56);
 
     ctx.textAlign = 'left';
-    ctx.fillStyle = notch > 0 ? '#4ade80' : notch < 0 ? '#fbbf24' : '#cbd5e1';
-    ctx.font = 'bold 22px JetBrains Mono, monospace';
-    ctx.fillText(`NOTCH: ${NOTCH_LABELS[String(notch)] || 'COAST'}`, 32, 275);
+    if (isMetro && atoMode) {
+      ctx.fillStyle = atoEngaged ? '#2dd4bf' : '#94a3b8';
+      ctx.font = 'bold 21px JetBrains Mono, monospace';
+      ctx.fillText(atoEngaged ? 'MODE: ATO AUTO' : 'MODE: ATO READY', 32, 275);
+    } else {
+      ctx.fillStyle = notch > 0 ? '#4ade80' : notch < 0 ? '#fbbf24' : '#cbd5e1';
+      ctx.font = 'bold 22px JetBrains Mono, monospace';
+      ctx.fillText(`NOTCH: ${NOTCH_LABELS[String(notch)] || 'COAST'}`, 32, 275);
+    }
 
     ctx.textAlign = 'right';
-    let statusText = 'TRACTION READY';
+    let statusText = isMetro ? 'CBTC CLEAR' : 'TRACTION READY';
     let statusColor = '#4ade80';
     if (vigilanceWarning) {
       statusText = `VIGILANCE! ${Math.ceil(vigilanceCountdown)}s`;
       statusColor = '#ef4444';
     } else if (stationPhase === 'boarding') {
-      statusText = `BOARDING ${boardingRemainingSec.toFixed(1)}s`;
+      statusText = isMetro
+        ? `PSD OPEN ${boardingRemainingSec.toFixed(1)}s`
+        : `BOARDING ${boardingRemainingSec.toFixed(1)}s`;
       statusColor = '#38bdf8';
     } else if (stationPhase === 'ready_to_close') {
-      statusText = 'CLOSE DOORS NOW';
+      statusText = isMetro ? 'CLOSE PSD NOW' : 'CLOSE DOORS NOW';
       statusColor = '#fbbf24';
     } else if (doorsOpenSide) {
-      statusText = `DOORS OPEN (${doorsOpenSide.toUpperCase()})`;
+      statusText = isMetro
+        ? `PSD OPEN (${doorsOpenSide.toUpperCase()})`
+        : `DOORS OPEN (${doorsOpenSide.toUpperCase()})`;
       statusColor = '#38bdf8';
     } else if (interlockBlocked) {
       statusText = 'INTERLOCK ACTIVE';
       statusColor = '#f59e0b';
     } else if (guardBellActive) {
-      statusText = 'BELL: RIGHT AWAY';
-      statusColor = '#4ade80';
+      statusText = isMetro ? 'PSD LOCKED · CBTC' : 'BELL: RIGHT AWAY';
+      statusColor = isMetro ? '#2dd4bf' : '#4ade80';
     }
     ctx.fillStyle = statusColor;
     ctx.font = 'bold 20px JetBrains Mono, monospace';
@@ -302,6 +361,9 @@ export default function CabInterior3D({
     vigilanceWarning,
     vigilanceCountdown,
     interlockBlocked,
+    isMetro,
+    atoMode,
+    atoEngaged,
     dduTexture,
   ]);
 
@@ -409,28 +471,30 @@ export default function CabInterior3D({
       <pointLight position={[0.25, 0.5, 0.25]} intensity={1.1} distance={2.5} color="#38bdf8" />
 
       {/* ===== CHUNKY ROBLOX-STYLE CAB WINDSHIELD FRAME & PILLARS ===== */}
-      {/* Left pillar */}
-      <mesh position={[-1.45, 1.15, -0.35]} castShadow receiveShadow>
+      {/* Left pillar (widened for panoramic Metro observation view) */}
+      <mesh position={[isMetro ? -1.82 : -1.45, 1.15, -0.35]} castShadow receiveShadow>
         <boxGeometry args={[0.24, 2.5, 0.32]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.25} />
+        <meshStandardMaterial color={isMetro ? '#0f172a' : '#1e293b'} roughness={0.65} metalness={0.25} />
       </mesh>
       {/* Right pillar */}
-      <mesh position={[1.45, 1.15, -0.35]} castShadow receiveShadow>
+      <mesh position={[isMetro ? 1.82 : 1.45, 1.15, -0.35]} castShadow receiveShadow>
         <boxGeometry args={[0.24, 2.5, 0.32]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.25} />
+        <meshStandardMaterial color={isMetro ? '#0f172a' : '#1e293b'} roughness={0.65} metalness={0.25} />
       </mesh>
-      {/* Center windscreen mullion (iconic Tangara split pane) */}
-      <mesh position={[0.58, 1.25, -0.45]} castShadow>
-        <boxGeometry args={[0.07, 2.2, 0.12]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.5} metalness={0.4} />
-      </mesh>
+      {/* Center windscreen mullion (Tangara/Heavy Rail only — unobstructed panoramic glass on M1 Metro!) */}
+      {!isMetro && (
+        <mesh position={[0.58, 1.25, -0.45]} castShadow>
+          <boxGeometry args={[0.07, 2.2, 0.12]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.5} metalness={0.4} />
+        </mesh>
+      )}
       {/* Top cab roof header + livery stripe */}
-      <mesh position={[0, 2.15, -0.25]} castShadow>
-        <boxGeometry args={[3.2, 0.38, 0.65]} />
+      <mesh position={[0, isMetro ? 2.3 : 2.15, -0.25]} castShadow>
+        <boxGeometry args={[3.9, 0.38, 0.65]} />
         <meshStandardMaterial color="#151e2e" roughness={0.7} metalness={0.2} />
       </mesh>
-      <mesh position={[0, 1.98, -0.1]}>
-        <boxGeometry args={[2.7, 0.05, 0.08]} />
+      <mesh position={[0, isMetro ? 2.12 : 1.98, -0.1]}>
+        <boxGeometry args={[3.4, 0.05, 0.08]} />
         <meshStandardMaterial color={accentColor} roughness={0.4} metalness={0.3} />
       </mesh>
 
@@ -699,21 +763,25 @@ export default function CabInterior3D({
         </group>
       </group>
 
-      {/* ===== 5. LARGE YELLOW 3D VIGILANCE MUSHROOM BUTTON ===== */}
+      {/* ===== 5. VIGILANCE MUSHROOM BUTTON (OR M1 ATO GO + MANUAL OVERRIDE) ===== */}
       <group position={[0.68, 0.4, 0.28]}>
         {/* Dark base collar */}
         <mesh castShadow receiveShadow>
           <cylinderGeometry args={[0.12, 0.135, 0.05, 18]} />
           <meshStandardMaterial color="#0f172a" roughness={0.5} metalness={0.5} />
         </mesh>
-        {/* Chunky yellow mushroom cap */}
+        {/* Chunky yellow Vigilance cap OR glowing teal M1 ATO GO button */}
         <mesh
           ref={vigilanceMeshRef}
           position={[0, 0.065, 0]}
           onClick={(e) => {
             e.stopPropagation();
             setVigPressed(true);
-            onVigilancePress();
+            if (isMetro && onAtoGo) {
+              onAtoGo();
+            } else {
+              onVigilancePress();
+            }
             setTimeout(() => setVigPressed(false), 160);
           }}
           onPointerOver={(e) => {
@@ -725,9 +793,17 @@ export default function CabInterior3D({
         >
           <cylinderGeometry args={[0.105, 0.08, 0.075, 18]} />
           <meshStandardMaterial
-            color="#facc15"
-            emissive={vigilanceWarning ? '#f59e0b' : '#ca8a04'}
-            emissiveIntensity={0.25}
+            color={isMetro ? '#14b8a6' : '#facc15'}
+            emissive={
+              isMetro
+                ? atoEngaged
+                  ? '#14b8a6'
+                  : '#0d9488'
+                : vigilanceWarning
+                ? '#f59e0b'
+                : '#ca8a04'
+            }
+            emissiveIntensity={isMetro ? (atoEngaged ? 1.5 : 0.65) : 0.25}
             roughness={0.3}
           />
         </mesh>
@@ -735,9 +811,49 @@ export default function CabInterior3D({
           <planeGeometry args={[0.24, 0.06]} />
           <meshBasicMaterial map={vigPlate} />
         </mesh>
+
+        {/* M1 Manual Override 3D Switch right beside ATO GO */}
+        {isMetro && (
+          <group position={[0.3, 0, 0.02]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[0.2, 0.05, 0.2]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.5} metalness={0.5} />
+            </mesh>
+            <mesh
+              position={[0, !atoMode ? 0.045 : 0.065, 0]}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onToggleManualOverride) onToggleManualOverride();
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                setHoveredControl('override');
+              }}
+              onPointerOut={() => setHoveredControl(null)}
+              castShadow
+            >
+              <boxGeometry args={[0.14, 0.05, 0.14]} />
+              <meshStandardMaterial
+                color={!atoMode ? '#f97316' : '#475569'}
+                emissive={!atoMode ? '#ea580c' : '#1e293b'}
+                emissiveIntensity={!atoMode ? 1.4 : 0.25}
+                roughness={0.3}
+              />
+            </mesh>
+            <mesh position={[0, 0.03, 0.14]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.22, 0.055]} />
+              <meshBasicMaterial map={overridePlate} />
+            </mesh>
+            {(showLabels || hoveredControl === 'override') && (
+              <Html position={[0, 0.22, 0]} center distanceFactor={3.5}>
+                <div className="cab-3d-callout" data-theme={theme}>M: Manual Override</div>
+              </Html>
+            )}
+          </group>
+        )}
       </group>
 
-      {/* ===== 6. GUARD TWO-BELL INDICATOR (CLICKABLE) ===== */}
+      {/* ===== 6. GUARD TWO-BELL INDICATOR (OR M1 DIGITAL PSD LOCKED / CBTC CLEAR BEACON) ===== */}
       <group
         position={[1.02, 0.55, 0.06]}
         onClick={(e) => {
@@ -750,17 +866,25 @@ export default function CabInterior3D({
         }}
         onPointerOut={() => setHoveredControl(null)}
       >
-        {/* Brass bell dome */}
-        <mesh position={[0, 0.08, 0]} castShadow>
-          <sphereGeometry args={[0.09, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-          <meshStandardMaterial color="#d97706" roughness={0.28} metalness={0.82} />
-        </mesh>
+        {isMetro ? (
+          /* Futuristic digital CBTC / PSD Lock glass beacon */
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <boxGeometry args={[0.22, 0.14, 0.16]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.3} metalness={0.6} />
+          </mesh>
+        ) : (
+          /* Brass Guard Two-Bell dome */
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <sphereGeometry args={[0.09, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+            <meshStandardMaterial color="#d97706" roughness={0.28} metalness={0.82} />
+          </mesh>
+        )}
         {/* Glowing indicator jewel */}
-        <mesh ref={guardLightRef} position={[0, 0.01, 0.1]}>
-          <sphereGeometry args={[0.042, 12, 12]} />
+        <mesh ref={guardLightRef} position={[0, isMetro ? 0.06 : 0.01, 0.1]}>
+          <sphereGeometry args={[0.044, 12, 12]} />
           <meshStandardMaterial
-            color={guardBellActive ? '#4ade80' : '#475569'}
-            emissive={guardBellActive ? '#22c55e' : '#0f172a'}
+            color={guardBellActive ? (isMetro ? '#2dd4bf' : '#4ade80') : '#475569'}
+            emissive={guardBellActive ? (isMetro ? '#14b8a6' : '#22c55e') : '#0f172a'}
             emissiveIntensity={0.2}
           />
         </mesh>
@@ -770,7 +894,9 @@ export default function CabInterior3D({
         </mesh>
         {(showLabels || hoveredControl === 'guardBell') && (
           <Html position={[0, 0.22, 0.06]} center distanceFactor={3.5}>
-            <div className="cab-3d-callout" data-theme={theme}>B: Guard Bell</div>
+            <div className="cab-3d-callout" data-theme={theme}>
+              {isMetro ? 'CBTC / PSD Lock' : 'B: Guard Bell'}
+            </div>
           </Html>
         )}
       </group>
@@ -821,20 +947,26 @@ export default function CabInterior3D({
         )}
       </group>
 
-      {/* Floating 3D Callout Tags for Master Controller, Doors & Vigilance */}
+      {/* Floating 3D Callout Tags for Master Controller, Doors & Vigilance/ATO */}
       {(showLabels || hoveredControl === 'master' || hoveredControl === 'notchUp' || hoveredControl === 'notchDown') && (
         <Html position={[-0.78, 0.85, 0.2]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout" data-theme={theme}>W/S: Throttle / Brake</div>
+          <div className="cab-3d-callout" data-theme={theme}>
+            {isMetro ? 'W/S: Manual Throttle' : 'W/S: Throttle / Brake'}
+          </div>
         </Html>
       )}
       {(showLabels || hoveredControl === 'doorLeft' || hoveredControl === 'doorRight') && (
         <Html position={[0.1, 0.62, 0.28]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout" data-theme={theme}>L/R: Platform Doors</div>
+          <div className="cab-3d-callout" data-theme={theme}>
+            {isMetro ? 'L/R: Train + PSD Doors' : 'L/R: Platform Doors'}
+          </div>
         </Html>
       )}
       {(showLabels || hoveredControl === 'vigilance') && (
         <Html position={[0.68, 0.64, 0.28]} center distanceFactor={3.5}>
-          <div className="cab-3d-callout" data-theme={theme}>Space: Vigilance</div>
+          <div className="cab-3d-callout" data-theme={theme}>
+            {isMetro ? 'G: ATO Auto-Drive' : 'Space: Vigilance'}
+          </div>
         </Html>
       )}
     </group>

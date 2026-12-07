@@ -210,6 +210,79 @@ function UrbosTramModel() {
   );
 }
 
+function AlstomMetropolisModel() {
+  return (
+    <group>
+      {/* Sleek single-deck white & Sydney Metro teal body */}
+      <mesh position={[0, 1.72, -0.2]} castShadow receiveShadow>
+        <boxGeometry args={[2.94, 2.75, 11.4]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.28} metalness={0.18} />
+      </mesh>
+
+      {/* Sydney Metro teal roof crown & aerodynamic fairing */}
+      <mesh position={[0, 3.22, -0.2]} castShadow>
+        <boxGeometry args={[2.68, 0.34, 11.1]} />
+        <meshStandardMaterial color="#168388" roughness={0.35} metalness={0.25} />
+      </mesh>
+
+      {/* Lower teal skirt & side stripe */}
+      {[-1.48, 1.48].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 0.62, -0.2]}>
+            <boxGeometry args={[0.05, 0.56, 11.42]} />
+            <meshStandardMaterial color="#168388" roughness={0.36} />
+          </mesh>
+          {/* Continuous flush dark side windows & flush doors */}
+          <mesh position={[x, 1.92, -0.2]}>
+            <boxGeometry args={[0.05, 1.18, 10.4]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.12} metalness={0.85} />
+          </mesh>
+          {/* Flush silver door seam accents */}
+          {[-3.4, 0.2, 3.6].map((dz) => (
+            <mesh key={dz} position={[x, 1.72, dz]}>
+              <boxGeometry args={[0.06, 2.15, 0.08]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.25} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Aerodynamic raked white/teal front nose */}
+      <mesh position={[0, 1.58, 5.9]} rotation={[0.26, 0, 0]} castShadow>
+        <boxGeometry args={[2.9, 2.55, 1.35]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.25} metalness={0.2} />
+      </mesh>
+      {/* Signature HUGE panoramic front observation window */}
+      <mesh position={[0, 1.88, 6.48]} rotation={[0.26, 0, 0]}>
+        <boxGeometry args={[2.56, 1.56, 0.26]} />
+        <meshStandardMaterial color="#0b1324" roughness={0.08} metalness={0.9} />
+      </mesh>
+      {/* Teal lower bumper & front accent */}
+      <mesh position={[0, 0.68, 6.56]} castShadow>
+        <boxGeometry args={[2.92, 0.72, 0.52]} />
+        <meshStandardMaterial color="#168388" roughness={0.34} />
+      </mesh>
+      {/* Sleek LED headlight bar */}
+      {[-0.95, 0.95].map((hx) => (
+        <mesh key={hx} position={[hx, 0.96, 6.84]}>
+          <boxGeometry args={[0.52, 0.12, 0.08]} />
+          <meshStandardMaterial color="#e0f2fe" emissive="#7dd3fc" emissiveIntensity={2.8} />
+        </mesh>
+      ))}
+
+      {/* Bogies */}
+      {[-3.6, 3.6].map((bz) => (
+        <mesh key={bz} position={[0, 0.34, bz]}>
+          <boxGeometry args={[2.3, 0.56, 2.3]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.75} />
+        </mesh>
+      ))}
+
+      <RoofPantograph y={3.4} z={-1.8} />
+    </group>
+  );
+}
+
 function ShowcaseScene({ trainId, lineColor, enteringCab, theme = 'light' }) {
   const turntableRef = useRef(null);
   const controlsRef = useRef(null);
@@ -239,6 +312,7 @@ function ShowcaseScene({ trainId, lineColor, enteringCab, theme = 'light' }) {
   });
 
   const isTram = trainId === 'caf_urbos_3';
+  const isMetro = trainId === 'alstom_metropolis';
   const isLight = theme === 'light';
   const studioBg = isLight ? '#e8eef5' : '#0d1526';
 
@@ -315,6 +389,8 @@ function ShowcaseScene({ trainId, lineColor, enteringCab, theme = 'light' }) {
         {/* Active Train Model */}
         {isTram ? (
           <UrbosTramModel />
+        ) : isMetro ? (
+          <AlstomMetropolisModel />
         ) : (
           <HeavyRailDoubleDeckModel trainId={trainId} lineColor={lineColor} />
         )}

@@ -29,6 +29,7 @@ export default function CabSimulator({ shift, onExitShift }) {
   const { line, train, stops, destination, totalDistanceKm } = shift;
   const isChopper = train.id === 'tangara_t_set';
   const isLightRail = line.mode === 'light_rail';
+  const isMetro = line.mode === 'metro';
 
   // Simulation telemetry state
   const [notch, setNotch] = useState(0); // -3 EMG, -2 FULL, -1 SVC, 0 COAST, 1..4 POWER
@@ -38,19 +39,24 @@ export default function CabSimulator({ shift, onExitShift }) {
   const [distanceToNextMeters, setDistanceToNextMeters] = useState(0);
   const [traveledKm, setTraveledKm] = useState(0);
 
-  // Deterministic Station & Guard Two-Bell State Machine
-  // stationPhase: 'bell_cleared' | 'approaching' | 'boarding' | 'ready_to_close'
+  // M1 Sydney Metro GoA4 ATO & Manual Override state
+  const [atoMode, setAtoMode] = useState(isMetro);
+  const [atoEngaged, setAtoEngaged] = useState(false);
+
+  // Deterministic Station & Guard Two-Bell / CBTC PSD State Machine
   const [stationPhase, setStationPhase] = useState('bell_cleared');
   const [doorsOpenSide, setDoorsOpenSide] = useState(null); // null | 'left' | 'right'
   const [boardingRemainingSec, setBoardingRemainingSec] = useState(0);
   const [guardBellActive, setGuardBellActive] = useState(true);
   const [score, setScore] = useState(1000);
   const [statusMessage, setStatusMessage] = useState(
-    `Boarded at ${stops[0].stationName}. Guard Two-Bell ready — click 3D Master Controller (or W) to depart.`
+    isMetro
+      ? `At ${stops[0].stationName} (PSDs Locked · CBTC Clear). Press ATO GO (G) to auto-drive or M for Manual Override.`
+      : `Boarded at ${stops[0].stationName}. Guard Two-Bell ready — click 3D Master Controller (or W) to depart.`
   );
   const [statusTone, setStatusTone] = useState('neutral');
 
-  // Vigilance timer (triggers every 30s of movement, 5s grace window)
+  // Vigilance timer (triggers every 30s of movement on heavy rail, 5s grace window)
   const [vigilanceWarning, setVigilanceWarning] = useState(false);
   const [vigilanceCountdown, setVigilanceCountdown] = useState(VIGILANCE_GRACE_SEC);
 
@@ -82,6 +88,8 @@ export default function CabSimulator({ shift, onExitShift }) {
     lastVigBeep: 0,
     overspeedTimer: 0,
     railJointAccumMeters: 0,
+    atoMode: isMetro,
+    atoEngaged: false,
     paused: true,
   });
 
@@ -211,13 +219,17 @@ export default function CabSimulator({ shift, onExitShift }) {
           setCurrentStopIndex(nextIdx);
           setDistanceToNextMeters(nextLeg);
           showToast(
-            `GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away to ${stops[nextIdx].stationName}.`,
+            isMetro
+              ? `PSD LOCKED · CBTC CLEAR! Press ATO GO (G) or apply power to depart for ${stops[nextIdx].stationName}.`
+              : `GUARD TWO-BELL (Ding-Ding)! Doors locked — Right-Away to ${stops[nextIdx].stationName}.`,
             'success'
           );
         } else {
           setShiftComplete(true);
           showToast(
-            `GUARD TWO-BELL! Shift complete at ${stop.stationName}. Final Score: ${score} pts`,
+            isMetro
+              ? `PSD LOCKED! Metro shift complete at ${stop.stationName}. Final Score: ${score} pts`
+              : `GUARD TWO-BELL! Shift complete at ${stop.stationName}. Final Score: ${score} pts`,
             'success'
           );
         }
@@ -236,7 +248,9 @@ export default function CabSimulator({ shift, onExitShift }) {
       // Case 3: Opening doors at a station platform
       if (Math.abs(s.distanceToNextMeters) > 65) {
         showToast(
-          'Not aligned with station platform! Approach within 65 m of the 8-Car Stop marker.',
+          isMetro
+            ? 'Not aligned with Platform Screen Doors! Approach within 65 m of the 6-Car Metro marker.'
+            : 'Not aligned with station platform! Approach within 65 m of the 8-Car Stop marker.',
           'warning'
         );
         return;
@@ -259,6 +273,8 @@ export default function CabSimulator({ shift, onExitShift }) {
       s.stationPhase = 'boarding';
       s.boardingRemainingSec = BOARDING_DURATION_SEC;
       s.boardingEndTimeMs = nowMs + BOARDING_DURATION_SEC * 1000;
+      s.atoEngaged = false;
+      setAtoEngaged(false);
       setDoorsOpenSide(side);
       setStationPhase('boarding');
       setBoardingRemainingSec(BOARDING_DURATION_SEC);
@@ -270,26 +286,92 @@ export default function CabSimulator({ shift, onExitShift }) {
         const bonus = stopAccuracy <= 15 ? 100 : stopAccuracy <= 35 ? 60 : 30;
         setScore((prev) => prev + bonus);
         showToast(
-          `Doors open (${side.toUpperCase()}) at ${stop.stationName} (+${bonus} pts) — Boarding (3s)...`,
+          isMetro
+            ? `Train + Glass PSDs open (${side.toUpperCase()}) at ${stop.stationName} (+${bonus} pts) — Boarding (3s)...`
+            : `Doors open (${side.toUpperCase()}) at ${stop.stationName} (+${bonus} pts) — Boarding (3s)...`,
           'success'
         );
       } else {
         showToast(
-          `Doors reopened (${side.toUpperCase()}) at ${stop.stationName} — Boarding (3s)...`,
+          isMetro
+            ? `Train + Glass PSDs reopened (${side.toUpperCase()}) at ${stop.stationName} — Boarding (3s)...`
+            : `Doors reopened (${side.toUpperCase()}) at ${stop.stationName} — Boarding (3s)...`,
           'neutral'
         );
       }
     },
-    [score, showToast, stops]
+    [isMetro, score, showToast, stops]
   );
 
-  // Direct clickable Guard Bell test (never corrupts station state)
+  // M1 Sydney Metro: Engage GoA4 ATO Auto-Drive
+  const handleAtoGo = useCallback(() => {
+    if (!isMetro) return;
+    trainAudio.init();
+    const s = simRef.current;
+
+    if (
+      s.doorsOpenSide !== null ||
+      s.stationPhase === 'boarding' ||
+      s.stationPhase === 'ready_to_close'
+    ) {
+      trainAudio.playClunk(true);
+      showToast('CBTC INTERLOCK: Close Train + Platform Screen Doors before ATO GO!', 'warning');
+      return;
+    }
+
+    s.atoMode = true;
+    s.atoEngaged = true;
+    setAtoMode(true);
+    setAtoEngaged(true);
+    trainAudio.playGuardTwoBell();
+
+    if (s.currentStopIndex === 0 && stops.length > 1) {
+      const legMeters = stops[1].distanceFromPrevKm * 1000;
+      s.currentStopIndex = 1;
+      s.distanceToNextMeters = legMeters;
+      s.stationPhase = 'approaching';
+      setCurrentStopIndex(1);
+      setDistanceToNextMeters(legMeters);
+      setStationPhase('approaching');
+      setGuardBellActive(false);
+    } else if (s.stationPhase === 'bell_cleared') {
+      s.stationPhase = 'approaching';
+      setStationPhase('approaching');
+      setGuardBellActive(false);
+    }
+
+    const targetName = stops[s.currentStopIndex]?.stationName || destination;
+    showToast(`ATO AUTO-DRIVE ENGAGED — CBTC cruising to ${targetName}.`, 'success');
+  }, [destination, isMetro, showToast, stops]);
+
+  // M1 Sydney Metro: Toggle Manual Override Switch
+  const handleToggleManualOverride = useCallback(() => {
+    if (!isMetro) return;
+    trainAudio.init();
+    trainAudio.playClunk(false);
+    const s = simRef.current;
+    const nextAtoMode = !s.atoMode;
+    s.atoMode = nextAtoMode;
+    if (!nextAtoMode) {
+      s.atoEngaged = false;
+      setAtoEngaged(false);
+      showToast('MANUAL OVERRIDE ACTIVE — Full manual throttle & brake (W / S).', 'neutral');
+    } else {
+      showToast('ATO MODE STANDBY — Press ATO GO (G) to engage automated driving.', 'success');
+    }
+    setAtoMode(nextAtoMode);
+  }, [isMetro, showToast]);
+
+  // Direct clickable Guard Bell / CBTC PSD Beacon test
   const handleGuardBellClick = useCallback(() => {
     trainAudio.init();
     trainAudio.playGuardTwoBell();
     setGuardBellActive(true);
-    showToast('Guard Two-Bell test chime (ding-ding).', 'success');
-  }, [showToast]);
+    showToast(
+      isMetro ? 'CBTC / PSD Lock check confirmed.' : 'Guard Two-Bell test chime (ding-ding).',
+      'success'
+    );
+  }, [isMetro, showToast]);
 
   // Yellow 3D Vigilance Mushroom Button (Space / V / Click)
   const handleVigilancePress = useCallback(() => {
@@ -376,19 +458,26 @@ export default function CabSimulator({ shift, onExitShift }) {
         handleHornPress();
       } else if (e.key === 'b' || e.key === 'B') {
         handleGuardBellClick();
+      } else if (isMetro && (e.key === 'g' || e.key === 'G')) {
+        handleAtoGo();
+      } else if (isMetro && (e.key === 'm' || e.key === 'M')) {
+        handleToggleManualOverride();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    handleAtoGo,
     handleDoorPress,
     handleGuardBellClick,
     handleHornPress,
     handleNotchChange,
+    handleToggleManualOverride,
     handleVigilancePress,
+    isMetro,
   ]);
 
-  // Main physics, boarding timer, wheel-on-rail rhythm, and vigilance loop
+  // Main physics, ATO GoA4 controller, boarding timer, wheel-on-rail rhythm, and vigilance loop
   useEffect(() => {
     let frameId = 0;
     let lastTime = performance.now();
@@ -414,13 +503,52 @@ export default function CabSimulator({ shift, onExitShift }) {
           setBoardingRemainingSec(0);
           const sideLabel = (s.doorsOpenSide || 'right').toUpperCase();
           showToast(
-            `Boarding complete! Press ${sideLabel} door button to close doors & receive Guard Two-Bell.`,
+            isMetro
+              ? `Boarding complete! Press ${sideLabel} door button to close Train + PSDs & lock CBTC.`
+              : `Boarding complete! Press ${sideLabel} door button to close doors & receive Guard Two-Bell.`,
             'success'
           );
         }
       }
 
-      // 2. Train acceleration / braking physics
+      // 2. M1 GoA4 ATO Auto-Drive controller (smooth accelerate + precision station braking)
+      const segLimit = stops[s.currentStopIndex]?.maxSpeedKmh || 80;
+      if (isMetro && s.atoMode && s.atoEngaged && s.doorsOpenSide === null) {
+        const vMs = s.speedKmh / 3.6;
+        const brakingDist = (vMs * vMs) / (2 * 0.72) + 12;
+        if (s.distanceToNextMeters <= 4 && s.speedKmh < 3.5) {
+          // Arrived accurately at 6-Car Metro PSD marker!
+          s.speedKmh = 0;
+          s.notch = 0;
+          s.atoEngaged = false;
+          setNotch(0);
+          setAtoEngaged(false);
+          const stop = stops[s.currentStopIndex];
+          showToast(
+            `ATO stopped at ${stop.stationName}. Press ${stop.platformSide.toUpperCase()} (${stop.platformSide === 'left' ? 'L' : 'R'}) to open Train + Glass PSDs.`,
+            'success'
+          );
+        } else if (s.distanceToNextMeters <= brakingDist) {
+          const desiredNotch = s.speedKmh > 28 ? -2 : -1;
+          if (s.notch !== desiredNotch) {
+            s.notch = desiredNotch;
+            setNotch(desiredNotch);
+          }
+        } else if (s.speedKmh < segLimit - 3) {
+          const desiredNotch = s.speedKmh < segLimit - 16 ? 4 : 2;
+          if (s.notch !== desiredNotch) {
+            s.notch = desiredNotch;
+            setNotch(desiredNotch);
+          }
+        } else if (s.speedKmh > segLimit - 1) {
+          if (s.notch !== 0) {
+            s.notch = 0;
+            setNotch(0);
+          }
+        }
+      }
+
+      // 3. Train acceleration / braking physics
       const maxAccel = train.accelerationMs2 || 0.85;
       const maxDecel = train.decelerationMs2 || 1.0;
 
@@ -446,7 +574,7 @@ export default function CabSimulator({ shift, onExitShift }) {
         s.notch >= 0 ? 500 : s.notch === -1 ? 420 : s.notch === -2 ? 320 : 120;
       s.brakePressureKpa += (targetPressure - s.brakePressureKpa) * Math.min(1, dt * 4.5);
 
-      // 3. Advance distance + trigger steel wheel-on-rail joint rhythm (ba-dum... ba-dum)
+      // 4. Advance distance + trigger steel wheel-on-rail joint rhythm (ba-dum... ba-dum)
       const deltaMeters = nextMs * dt;
       if (deltaMeters > 0) {
         s.distanceToNextMeters -= deltaMeters;
@@ -458,8 +586,7 @@ export default function CabSimulator({ shift, onExitShift }) {
         }
       }
 
-      // 4. Overspeed penalty check
-      const segLimit = stops[s.currentStopIndex]?.maxSpeedKmh || 80;
+      // 5. Overspeed penalty check
       if (s.speedKmh > segLimit + 5) {
         s.overspeedTimer += dt;
         if (s.overspeedTimer >= 2.0) {
@@ -471,8 +598,8 @@ export default function CabSimulator({ shift, onExitShift }) {
         s.overspeedTimer = 0;
       }
 
-      // 5. Vigilance 30s cycle with 5s grace window
-      if (s.speedKmh > 5) {
+      // 6. Vigilance 30s cycle (heavy rail / manual mode only — GoA4 Metro ATO is driverless!)
+      if (!isMetro && s.speedKmh > 5) {
         s.vigilanceElapsed += dt;
         if (s.vigilanceElapsed >= VIGILANCE_INTERVAL_SEC && !s.vigilanceWarning) {
           s.vigilanceWarning = true;
@@ -499,7 +626,7 @@ export default function CabSimulator({ shift, onExitShift }) {
         }
       }
 
-      // 6. Update procedural Web Audio traction motor & brake-shoe friction
+      // 7. Update procedural Web Audio traction motor & brake-shoe friction
       trainAudio.updateMotor(s.speedKmh, s.notch, isChopper);
 
       // Sync React HUD & 3D DDU at ~15 Hz
@@ -526,6 +653,7 @@ export default function CabSimulator({ shift, onExitShift }) {
     };
   }, [
     isChopper,
+    isMetro,
     showToast,
     stops,
     totalDistanceKm,
@@ -561,11 +689,16 @@ export default function CabSimulator({ shift, onExitShift }) {
         interlockBlocked={interlockBlocked}
         showLabels={showLabels}
         theme={theme}
+        isMetro={isMetro}
+        atoMode={atoMode}
+        atoEngaged={atoEngaged}
         onNotchChange={handleNotchChange}
         onDoorPress={handleDoorPress}
         onVigilancePress={handleVigilancePress}
         onHornPress={handleHornPress}
         onGuardBellClick={handleGuardBellClick}
+        onAtoGo={handleAtoGo}
+        onToggleManualOverride={handleToggleManualOverride}
       />
 
       {/* Minimal Diegetic Corner Status Pill (Top Left) */}
@@ -608,6 +741,29 @@ export default function CabSimulator({ shift, onExitShift }) {
 
       {/* Minimal Action Pill (Top Right) */}
       <div className="diegetic-pill top-right">
+        {isMetro && (
+          <>
+            <button
+              id="metro-ato-go-btn"
+              type="button"
+              className={`pill-icon-btn ${atoEngaged ? 'accent' : ''}`}
+              onClick={handleAtoGo}
+              title="Engage GoA4 ATO Auto-Drive (G)"
+            >
+              <span>{atoEngaged ? 'ATO Active' : 'ATO Go (G)'}</span>
+            </button>
+            <button
+              id="metro-override-btn"
+              type="button"
+              className={`pill-icon-btn ${!atoMode ? 'accent' : ''}`}
+              onClick={handleToggleManualOverride}
+              title="Toggle Manual Override (M)"
+            >
+              <span>{atoMode ? 'Manual (M)' : 'Manual ON'}</span>
+            </button>
+          </>
+        )}
+
         <button
           id="jump-next-station-btn"
           type="button"
@@ -687,7 +843,9 @@ export default function CabSimulator({ shift, onExitShift }) {
 
       {/* Subtle Keyboard Shortcut Bar */}
       <div className="cab-key-hint">
-        Click 3D controls · W/S Throttle/Brake · E Emergency · L/R Doors · Space Vigilance · H Horn · B Guard Bell
+        {isMetro
+          ? 'Click 3D controls · G ATO Go · M Manual Override · W/S Manual Throttle · L/R Train + PSD Doors · H Horn'
+          : 'Click 3D controls · W/S Throttle/Brake · E Emergency · L/R Doors · Space Vigilance · H Horn · B Guard Bell'}
       </div>
 
       {/* Collapsible Route Progress Tracker Drawer */}
@@ -715,6 +873,7 @@ export default function CabSimulator({ shift, onExitShift }) {
           trainName={train.name}
           lineCode={line.code}
           lineName={line.name}
+          isMetro={isMetro}
           onClose={() => {
             trainAudio.init();
             setShowOnboarding(false);

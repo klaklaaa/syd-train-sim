@@ -103,8 +103,11 @@ export default function TrackWorld3D({
   const viaductPropsRef = useRef(null);
   const streetPropsRef = useRef(null);
   const scrollRef = useRef(0);
+  const psdGroupRef = useRef(null);
+  const psdProgressRef = useRef(0);
 
   const isLightRail = line.mode === 'light_rail';
+  const isMetro = line.mode === 'metro';
   const env = environment || 'surface_suburban';
 
   // Textures
@@ -119,8 +122,11 @@ export default function TrackWorld3D({
   );
 
   const stopMarkerTex = useMemo(
-    () => createStopMarkerTexture(isLightRail ? 'TRAM STOP' : '8-CAR STOP'),
-    [isLightRail]
+    () =>
+      createStopMarkerTexture(
+        isLightRail ? 'TRAM STOP' : isMetro ? '6-CAR METRO' : '8-CAR STOP'
+      ),
+    [isLightRail, isMetro]
   );
 
   const speedBoardTex = useMemo(
@@ -180,6 +186,24 @@ export default function TrackWorld3D({
     }
     if (streetPropsRef.current) {
       streetPropsRef.current.position.z = scrollRef.current % PROP_SPACING;
+    }
+
+    // Smoothly animate synchronized glass Platform Screen Doors (PSDs) on Sydney Metro
+    if (psdGroupRef.current) {
+      const targetOpen = isMetro && doorsOpenSide === nextStop?.platformSide ? 1 : 0;
+      psdProgressRef.current = THREE.MathUtils.lerp(
+        psdProgressRef.current,
+        targetOpen,
+        Math.min(1, dt * 4.5)
+      );
+      psdGroupRef.current.children.forEach((doorPair) => {
+        const leftLeaf = doorPair.children[0];
+        const rightLeaf = doorPair.children[1];
+        if (leftLeaf && rightLeaf) {
+          leftLeaf.position.z = -0.58 - psdProgressRef.current * 0.92;
+          rightLeaf.position.z = 0.58 + psdProgressRef.current * 0.92;
+        }
+      });
     }
   });
 
@@ -489,7 +513,7 @@ export default function TrackWorld3D({
             <planeGeometry args={[4.8, 1.2]} />
             <meshBasicMaterial map={stationSignTex} />
           </mesh>
-          {/* 8-Car Stop / Tram Stop Marker Board right at stopping point */}
+          {/* 8-Car Stop / 6-Car Metro Stop Marker Board right at stopping point */}
           <group position={[-sideSign * 1.9, 2.15, -2]}>
             <mesh position={[0, -0.5, 0]}>
               <boxGeometry args={[0.12, 1.5, 0.12]} />
@@ -500,6 +524,68 @@ export default function TrackWorld3D({
               <meshBasicMaterial map={stopMarkerTex} />
             </mesh>
           </group>
+
+          {/* Animated Glass Platform Screen Doors (Sydney Metro M1) */}
+          {isMetro && (
+            <group position={[-sideSign * 2.02, 1.24, 0]}>
+              {/* Top Sydney Metro teal PSD header beam */}
+              <mesh position={[0, 2.45, 0]}>
+                <boxGeometry args={[0.16, 0.24, 72]} />
+                <meshStandardMaterial
+                  color="#168388"
+                  emissive={doorsOpenSide === nextStop?.platformSide ? '#14b8a6' : '#0f766e'}
+                  emissiveIntensity={doorsOpenSide === nextStop?.platformSide ? 0.9 : 0.25}
+                  roughness={0.35}
+                />
+              </mesh>
+              {/* Fixed glass mullions between sliding doors */}
+              {Array.from({ length: 12 }, (_, idx) => {
+                const pz = -33 + idx * 6;
+                return (
+                  <mesh key={`fixed-${pz}`} position={[0, 1.15, pz]}>
+                    <boxGeometry args={[0.08, 2.3, 3.2]} />
+                    <meshStandardMaterial
+                      color="#94a3b8"
+                      transparent
+                      opacity={0.36}
+                      roughness={0.15}
+                      metalness={0.4}
+                    />
+                  </mesh>
+                );
+              })}
+              {/* Animated sliding glass PSD door pairs */}
+              <group ref={psdGroupRef}>
+                {Array.from({ length: 11 }, (_, idx) => {
+                  const pz = -30 + idx * 6;
+                  return (
+                    <group key={`psd-pair-${pz}`} position={[0, 1.15, pz]}>
+                      <mesh position={[0, 0, -0.58]}>
+                        <boxGeometry args={[0.09, 2.25, 1.12]} />
+                        <meshStandardMaterial
+                          color="#bae6fd"
+                          transparent
+                          opacity={0.55}
+                          roughness={0.12}
+                          metalness={0.35}
+                        />
+                      </mesh>
+                      <mesh position={[0, 0, 0.58]}>
+                        <boxGeometry args={[0.09, 2.25, 1.12]} />
+                        <meshStandardMaterial
+                          color="#bae6fd"
+                          transparent
+                          opacity={0.55}
+                          roughness={0.12}
+                          metalness={0.35}
+                        />
+                      </mesh>
+                    </group>
+                  );
+                })}
+              </group>
+            </group>
+          )}
         </group>
       )}
     </group>

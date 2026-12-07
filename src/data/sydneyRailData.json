@@ -146,6 +146,29 @@
         "cabTheme": "oscar"
       },
       "cabNotes": "Outer Suburban Car (OSCAR) featuring high-back reversible seating, rugged mountain-grade dynamic brakes, and classic yellow-and-black Sydney intercity front."
+    },
+    "alstom_metropolis": {
+      "id": "alstom_metropolis",
+      "name": "Alstom Metropolis (6-Car Metro Set)",
+      "shortCode": "M1 Metro",
+      "operator": "Sydney Metro (Metro Trains Sydney)",
+      "category": "Driverless Single-Deck Rapid Transit Metro (GoA4)",
+      "yearsBuilt": "2019–2024",
+      "manufacturer": "Alstom (Sri City, India)",
+      "formation": "6 cars walk-through consist (single-deck)",
+      "lengthMeters": 132.0,
+      "tractionType": "Alstom OptONIX IGBT VVVF + Urbalis 400 CBTC (GoA4 ATO)",
+      "voltage": "1500 V DC",
+      "maxSpeedKmh": 100,
+      "accelerationMs2": 1.2,
+      "decelerationMs2": 1.25,
+      "livery": {
+        "primary": "#F8FAFC",
+        "accent": "#168388",
+        "stripe": "#168388",
+        "cabTheme": "metro"
+      },
+      "cabNotes": "Unobstructed panoramic front observation window with GoA4 Automated Train Operation (ATO), CBTC moving-block signalling, synchronized glass Platform Screen Doors (PSDs), and full Manual Override."
     }
   },
   "lines": [
@@ -1200,6 +1223,217 @@
           "maxSpeedKmh": 65,
           "platformSide": "right",
           "notes": "Blue Mountains flagship destination (1,017 m ASL), gateway to the Three Sisters."
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "code": "M1",
+      "name": "Metro North West & Bankstown Line",
+      "mode": "metro",
+      "badgeColor": "#168388",
+      "assignedTrainId": "alstom_metropolis",
+      "alternateTrainIds": [],
+      "origin": "Tallawong",
+      "destination": "Sydenham",
+      "totalDistanceKm": 51.5,
+      "typicalDurationMin": 56,
+      "summary": "Glide along the elevated North West Skytrain viaduct before plunging into twin deep-bore tunnels beneath Epping, Sydney Harbour, and the CBD with GoA4 ATO and glass Platform Screen Doors.",
+      "routeHighlights": [
+        "Elevated North West Skytrain Viaduct (Tallawong – Bella Vista)",
+        "15.5 km Twin Bored Tunnels (Norwest – Chatswood)",
+        "Deep-Bore Sydney Harbour Crossing (Victoria Cross – Barangaroo)",
+        "Automated GoA4 CBTC + Synchronized Glass Platform Screen Doors"
+      ],
+      "stops": [
+        {
+          "stationName": "Tallawong",
+          "distanceFromPrevKm": 0.0,
+          "cumulativeKm": 0.0,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "North West Metro terminus adjacent to Tallawong Stabling & Maintenance Facility."
+        },
+        {
+          "stationName": "Rouse Hill",
+          "distanceFromPrevKm": 1.9,
+          "cumulativeKm": 1.9,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 100,
+          "platformSide": "left",
+          "notes": "Elevated Skytrain viaduct station serving Rouse Hill Town Centre."
+        },
+        {
+          "stationName": "Kellyville",
+          "distanceFromPrevKm": 3.4,
+          "cumulativeKm": 5.3,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Signature curved concrete Skytrain viaduct and cable-stayed bridge approach."
+        },
+        {
+          "stationName": "Bella Vista",
+          "distanceFromPrevKm": 2.3,
+          "cumulativeKm": 7.6,
+          "environment": "elevated_viaduct",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Transitions from the elevated Skytrain down into the Bella Vista tunnel portal."
+        },
+        {
+          "stationName": "Norwest",
+          "distanceFromPrevKm": 1.9,
+          "cumulativeKm": 9.5,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Deep cut-and-cover underground cavern serving Norwest Business Park."
+        },
+        {
+          "stationName": "Hills Showground",
+          "distanceFromPrevKm": 2.4,
+          "cumulativeKm": 11.9,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Underground island platform with full-height glass Platform Screen Doors."
+        },
+        {
+          "stationName": "Castle Hill",
+          "distanceFromPrevKm": 1.7,
+          "cumulativeKm": 13.6,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Deep sandstone station beneath Castle Towers."
+        },
+        {
+          "stationName": "Cherrybrook",
+          "distanceFromPrevKm": 3.2,
+          "cumulativeKm": 16.8,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 100,
+          "platformSide": "right",
+          "notes": "Open-cut canyon station transitioning into the Epping bored tunnels."
+        },
+        {
+          "stationName": "Epping",
+          "distanceFromPrevKm": 4.9,
+          "cumulativeKm": 21.7,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Deep underground interchange with T9 Northern & Central Coast trains."
+        },
+        {
+          "stationName": "Macquarie University",
+          "distanceFromPrevKm": 2.8,
+          "cumulativeKm": 24.5,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Former ECRL deep cavern retrofitted with CBTC and Platform Screen Doors."
+        },
+        {
+          "stationName": "Macquarie Park",
+          "distanceFromPrevKm": 1.6,
+          "cumulativeKm": 26.1,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Underground business park hub along Waterloo Road."
+        },
+        {
+          "stationName": "North Ryde",
+          "distanceFromPrevKm": 1.8,
+          "cumulativeKm": 27.9,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Climbs out of the Lane Cove River tunnel portal toward Chatswood."
+        },
+        {
+          "stationName": "Chatswood",
+          "distanceFromPrevKm": 5.3,
+          "cumulativeKm": 33.2,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Surface cross-platform interchange with T1 North Shore before diving into the City & Southwest portal."
+        },
+        {
+          "stationName": "Crows Nest",
+          "distanceFromPrevKm": 3.8,
+          "cumulativeKm": 37.0,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "First deep-bore City & Southwest station beneath the Pacific Highway."
+        },
+        {
+          "stationName": "Victoria Cross",
+          "distanceFromPrevKm": 1.8,
+          "cumulativeKm": 38.8,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "North Sydney CBD cavern; descends steeply beneath Sydney Harbour."
+        },
+        {
+          "stationName": "Barangaroo",
+          "distanceFromPrevKm": 2.9,
+          "cumulativeKm": 41.7,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 90,
+          "platformSide": "right",
+          "notes": "Emerges from beneath Sydney Harbour into Barangaroo sandstone cavern."
+        },
+        {
+          "stationName": "Martin Place",
+          "distanceFromPrevKm": 1.4,
+          "cumulativeKm": 43.1,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Flagship CBD interchange with T4 Eastern Suburbs Line."
+        },
+        {
+          "stationName": "Gadigal",
+          "distanceFromPrevKm": 1.0,
+          "cumulativeKm": 44.1,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 80,
+          "platformSide": "right",
+          "notes": "Central CBD station beneath Pitt Street & Park Street."
+        },
+        {
+          "stationName": "Central",
+          "distanceFromPrevKm": 1.4,
+          "cumulativeKm": 45.5,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 85,
+          "platformSide": "right",
+          "notes": "Deep Metro Box beneath Central Walk with full network connections."
+        },
+        {
+          "stationName": "Waterloo",
+          "distanceFromPrevKm": 2.4,
+          "cumulativeKm": 47.9,
+          "environment": "underground_tunnel",
+          "maxSpeedKmh": 95,
+          "platformSide": "right",
+          "notes": "Final underground cavern before emerging at Marrickville Dive."
+        },
+        {
+          "stationName": "Sydenham",
+          "distanceFromPrevKm": 3.6,
+          "cumulativeKm": 51.5,
+          "environment": "surface_suburban",
+          "maxSpeedKmh": 75,
+          "platformSide": "right",
+          "notes": "Surface rapid-transit interchange with T4 Illawarra Line (Platforms 1 & 2)."
         }
       ]
     }
