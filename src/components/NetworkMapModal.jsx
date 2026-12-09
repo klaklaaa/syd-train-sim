@@ -28,6 +28,7 @@ const INTERCHANGE_STATIONS = new Set([
   'Sydenham',
   'Wolli Creek',
   'Chatswood',
+  'Dulwich Hill',
 ]);
 
 // Curated 45-degree TfNSW schematic coordinates for key stops along all 5 lines
@@ -59,7 +60,17 @@ const SCHEMATIC_ROUTES = {
     { name: 'Gadigal', x: 645, y: 345, labelPos: 'right' },
     { name: 'Central', x: 585, y: 390, labelPos: 'right' },
     { name: 'Waterloo', x: 560, y: 458, labelPos: 'right' },
-    { name: 'Sydenham', x: 495, y: 515, labelPos: 'left' },
+    { name: 'Sydenham', x: 495, y: 515, labelPos: 'right' },
+    { name: 'Marrickville', x: 440, y: 532, labelPos: 'bottom' },
+    { name: 'Dulwich Hill', x: 385, y: 548, labelPos: 'top' },
+    { name: 'Hurlstone Park', x: 336, y: 566, labelPos: 'bottom' },
+    { name: 'Canterbury', x: 294, y: 566, labelPos: 'top' },
+    { name: 'Campsie', x: 252, y: 566, labelPos: 'bottom' },
+    { name: 'Belmore', x: 210, y: 566, labelPos: 'top' },
+    { name: 'Lakemba', x: 168, y: 566, labelPos: 'bottom' },
+    { name: 'Wiley Park', x: 126, y: 566, labelPos: 'top' },
+    { name: 'Punchbowl', x: 84, y: 566, labelPos: 'bottom' },
+    { name: 'Bankstown', x: 42, y: 566, labelPos: 'top' },
   ],
   T4: [
     { name: 'Bondi Junction', x: 965, y: 300, labelPos: 'top' },
@@ -69,7 +80,7 @@ const SCHEMATIC_ROUTES = {
     { name: 'Town Hall', x: 585, y: 322, labelPos: 'left' },
     { name: 'Central', x: 585, y: 390, labelPos: 'right' },
     { name: 'Redfern', x: 530, y: 445, labelPos: 'left' },
-    { name: 'Sydenham', x: 495, y: 515, labelPos: 'left' },
+    { name: 'Sydenham', x: 495, y: 515, labelPos: 'right' },
     { name: 'Wolli Creek', x: 565, y: 585, labelPos: 'right' },
     { name: 'Rockdale', x: 530, y: 625, labelPos: 'right' },
     { name: 'Kogarah', x: 495, y: 655, labelPos: 'right' },
@@ -92,17 +103,17 @@ const SCHEMATIC_ROUTES = {
   ],
   L1: [
     { name: 'Central Grand Concourse', x: 565, y: 396, labelPos: 'bottom' },
-    { name: 'Capitol Square', x: 515, y: 410, labelPos: 'top' },
-    { name: "Paddy's Markets", x: 468, y: 410, labelPos: 'bottom' },
-    { name: 'Exhibition Centre', x: 422, y: 410, labelPos: 'top' },
-    { name: 'Pyrmont Bay', x: 380, y: 425, labelPos: 'top' },
-    { name: 'The Star', x: 342, y: 445, labelPos: 'top' },
-    { name: 'Wentworth Park', x: 305, y: 468, labelPos: 'top' },
-    { name: 'Glebe', x: 268, y: 492, labelPos: 'top' },
-    { name: 'Lilyfield', x: 230, y: 518, labelPos: 'top' },
-    { name: 'Leichhardt North', x: 192, y: 544, labelPos: 'top' },
-    { name: 'Lewisham West', x: 155, y: 570, labelPos: 'top' },
-    { name: 'Dulwich Hill', x: 118, y: 596, labelPos: 'bottom' },
+    { name: 'Capitol Square', x: 515, y: 405, labelPos: 'top' },
+    { name: "Paddy's Markets", x: 468, y: 405, labelPos: 'bottom' },
+    { name: 'Exhibition Centre', x: 422, y: 405, labelPos: 'top' },
+    { name: 'Pyrmont Bay', x: 380, y: 418, labelPos: 'top' },
+    { name: 'The Star', x: 340, y: 434, labelPos: 'top' },
+    { name: 'Wentworth Park', x: 305, y: 452, labelPos: 'left' },
+    { name: 'Glebe', x: 285, y: 476, labelPos: 'left' },
+    { name: 'Lilyfield', x: 285, y: 500, labelPos: 'left' },
+    { name: 'Leichhardt North', x: 315, y: 518, labelPos: 'left' },
+    { name: 'Lewisham West', x: 350, y: 532, labelPos: 'left' },
+    { name: 'Dulwich Hill', x: 385, y: 548, labelPos: 'top' },
   ],
 };
 
@@ -435,7 +446,8 @@ export default function NetworkMapModal({
                         ((pt.name === 'Central' && lineId !== 'T4') ||
                           (pt.name === 'Martin Place' && lineId !== 'T4') ||
                           (pt.name === 'Sydenham' && lineId !== 'T4') ||
-                          (pt.name === 'Wolli Creek' && lineId !== 'T4'))
+                          (pt.name === 'Wolli Creek' && lineId !== 'T4') ||
+                          (pt.name === 'Dulwich Hill' && lineId !== 'M1'))
                       ) {
                         return null;
                       }
