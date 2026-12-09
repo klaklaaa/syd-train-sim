@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Play, TrainFront, Gauge, Layers, Sparkles, Sun, Moon } from 'lucide-react';
+import { Play, TrainFront, Gauge, Layers, Sparkles, Sun, Moon, Map } from 'lucide-react';
 import TrainShowcase3D from './TrainShowcase3D';
+import NetworkMapModal from './NetworkMapModal';
 import { useTheme } from '../context/ThemeContext';
 import sydneyRailData, {
   ENVIRONMENT_META,
@@ -16,6 +17,7 @@ export default function ShiftSelect({ onStartShift }) {
     sydneyRailData.lines[0].assignedTrainId
   );
   const [enteringCab, setEnteringCab] = useState(false);
+  const [showNetworkMap, setShowNetworkMap] = useState(false);
 
   const selectedLine = useMemo(
     () =>
@@ -28,6 +30,11 @@ export default function ShiftSelect({ onStartShift }) {
     if (enteringCab) return;
     setSelectedLineId(line.id);
     setSelectedTrainId(line.assignedTrainId);
+  };
+
+  const handleSelectLineById = (lineId) => {
+    const found = sydneyRailData.lines.find((l) => l.id === lineId);
+    if (found) handleSelectLine(found);
   };
 
   const activeStops = useMemo(() => getLineStops(selectedLine, null), [selectedLine]);
@@ -79,16 +86,28 @@ export default function ShiftSelect({ onStartShift }) {
             </div>
           </div>
 
-          <button
-            id="theme-toggle-btn"
-            type="button"
-            className="theme-toggle-btn"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
-          >
-            {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-            <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
-          </button>
+          <div className="shift-header-actions">
+            <button
+              id="open-network-map-btn"
+              type="button"
+              className="network-map-btn"
+              onClick={() => setShowNetworkMap(true)}
+            >
+              <Map size={15} />
+              <span>Network Map</span>
+            </button>
+
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              className="theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+            >
+              {theme === 'light' ? <Moon size={15} /> : <Sun size={15} />}
+              <span>{theme === 'light' ? 'Dark Mode' : 'Light Mode'}</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -320,6 +339,16 @@ export default function ShiftSelect({ onStartShift }) {
           </div>
         </section>
       </main>
+
+      {showNetworkMap && (
+        <NetworkMapModal
+          theme={theme}
+          activeLineId={selectedLine.id}
+          inCab={false}
+          onClose={() => setShowNetworkMap(false)}
+          onSelectLine={handleSelectLineById}
+        />
+      )}
     </div>
   );
 }

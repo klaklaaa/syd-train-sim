@@ -12,11 +12,13 @@ import {
   Sun,
   Moon,
   RotateCcw,
+  Map,
 } from 'lucide-react';
 import CabExperience3D from './CabExperience3D';
 import RouteTracker from './RouteTracker';
 import DriverOnboarding from './DriverOnboarding';
 import MetroOccConsole from './MetroOccConsole';
+import NetworkMapModal from './NetworkMapModal';
 import { useTheme } from '../context/ThemeContext';
 import { trainAudio } from '../audio/trainAudio';
 import { ENVIRONMENT_META } from '../utils/routeHelpers';
@@ -67,6 +69,7 @@ export default function CabSimulator({ shift, onExitShift }) {
 
   // UI overlays & audio state
   const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showNetworkMap, setShowNetworkMap] = useState(false);
   const [shiftComplete, setShiftComplete] = useState(false);
   const [showLabels, setShowLabels] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -103,7 +106,7 @@ export default function CabSimulator({ shift, onExitShift }) {
     paused: true,
   });
 
-  simRef.current.paused = showOnboarding || shiftComplete;
+  simRef.current.paused = showOnboarding || shiftComplete || showNetworkMap;
 
   const activeStop = stops[currentStopIndex] || stops[stops.length - 1];
   const effectiveLimitKmh =
@@ -947,6 +950,17 @@ export default function CabSimulator({ shift, onExitShift }) {
         </button>
 
         <button
+          id="cab-network-map-btn"
+          type="button"
+          className="pill-icon-btn"
+          onClick={() => setShowNetworkMap(true)}
+          title="Open Sydney Rail Network Schematic Map"
+        >
+          <Map size={15} />
+          <span>Map</span>
+        </button>
+
+        <button
           id="open-help-btn"
           type="button"
           className="pill-icon-btn"
@@ -1041,6 +1055,17 @@ export default function CabSimulator({ shift, onExitShift }) {
             trainAudio.init();
             setShowOnboarding(false);
           }}
+        />
+      )}
+
+      {/* Interactive Sydney Rail Network Schematic Map (Mid-Shift View) */}
+      {showNetworkMap && (
+        <NetworkMapModal
+          theme={theme}
+          activeLineId={line.id}
+          activeStationName={activeStop?.stationName}
+          inCab={true}
+          onClose={() => setShowNetworkMap(false)}
         />
       )}
 
